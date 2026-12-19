@@ -15,7 +15,8 @@ $private=Join-Path $env:LOCALAPPDATA 'Matter-Live-Dev'
 $target=Join-Path $private ("apk-build-"+[guid]::NewGuid().ToString("N"))
 $out=Join-Path $PSScriptRoot "release\Matter-Live.apk"
 $null=New-Item -ItemType Directory -Path "$target/res/drawable","$target/java","$target/dex","$PSScriptRoot/release" -Force
-Copy-Item -LiteralPath public/icons/icon-192.png -Destination "$target/res/drawable/app_icon.png"
+Copy-Item -LiteralPath public/icons/icon-512.png -Destination "$target/res/drawable/app_icon.png"
+Copy-Item -LiteralPath native/res/drawable-v26 -Destination "$target/res" -Recurse
 function Invoke-AndroidTool {
  $toolName=$args[0]
  $paramsList=$args[1..($args.Length-1)]

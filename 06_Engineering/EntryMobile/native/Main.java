@@ -54,7 +54,12 @@ public final class Main extends Activity {
 
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
+        getWindow().setStatusBarColor(Color.rgb(250,250,251));
+        getWindow().setNavigationBarColor(Color.WHITE);
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         web=browser(this);
+        web.setBackgroundColor(Color.rgb(250,250,251));
         setContentView(web);
         web.setWebViewClient(new WebViewClient(){
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {

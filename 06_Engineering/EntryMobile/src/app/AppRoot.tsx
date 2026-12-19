@@ -37,6 +37,11 @@ export function AppRoot() {
 
   return (
     <div className="shell">
+      <svg width="0" height="0" style={{ position:'absolute' }} aria-hidden>
+        <defs><filter id="cover-matte" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="1.14 0 0 0 0  0 1.14 0 0 0  0 0 1.14 0 0  9 9 9 0 0" />
+        </filter></defs>
+      </svg>
       <div className="ap-page" key={routeKey(route)}>
         {body}
       </div>
@@ -47,7 +52,7 @@ export function AppRoot() {
 function routeKey(route: Route): string {
   switch (route.name) {
     case 'home':
-      return 'home:' + route.tab
+      return 'home'
     case 'project':
       return 'p:' + route.id
     case 'assemble':

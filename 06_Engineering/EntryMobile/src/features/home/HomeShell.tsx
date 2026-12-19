@@ -25,15 +25,13 @@ function TabIcon({ tab }: { tab: TabKey }) {
   if (tab === 'create') {
     return (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
-        <circle cx="12" cy="12" r="3.2" />
+        <path d="M10 4c1.1 6.2 2.7 7.8 8 9-5.3 1.2-6.9 2.8-8 9-1.1-6.2-2.7-7.8-8-9 5.3-1.2 6.9-2.8 8-9ZM19 2v6m-3-3h6" />
       </svg>
     )
   }
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M13.4 3.5H7.3A2.3 2.3 0 0 0 5 5.8v12.4a2.3 2.3 0 0 0 2.3 2.3h9.4a2.3 2.3 0 0 0 2.3-2.3V9l-5.6-5.5Z" />
-      <path d="M13.4 3.5V9H19" />
+      <path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5" />
     </svg>
   )
 }

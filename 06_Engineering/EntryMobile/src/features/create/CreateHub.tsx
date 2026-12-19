@@ -6,35 +6,20 @@
  */
 
 import { useEffect, useRef, useState } from 'react'
-import { PageHead } from '../../app/ui'
+import { Brick } from '../home/Orbit'
+import { Glyph } from '../../BuildCard'
 import { aiChatBest, aiImage, type RichMessage, type RichPart } from '../../ai'
 import { fileToDataUrl, videoFrames } from '../../services/media'
 import './create.css'
 
 type StartKey = 'materials' | 'idea' | 'reference' | 'product'
 
-const STARTS: { key: StartKey; label: string; hint: string }[] = [
-  {
-    key: 'materials',
-    label: '我有材料',
-    hint: '上传你所有的材料，\n小搭会给出这些材料能拼出的成品建模图、\n每个步骤对应的建模图',
-  },
-  {
-    key: 'idea',
-    label: '我有想法',
-    hint: '描述一下你的想法，\n小搭会给出你幻想中的成品建模图、\n每个步骤对应的建模图\n和所需的积木',
-  },
-  {
-    key: 'reference',
-    label: '看中作品',
-    hint: '看中了已有产品？\n拍个几张照，\n小搭会给出它的建模图、\n每个步骤对应的建模图\n和所需的积木',
-  },
-  {
-    key: 'product',
-    label: '我有成品',
-    hint: '已有成品想反推步骤？\n上传一段拆成品的视频，\n小搭识别并给出拼接时\n每个步骤对应的建模图',
-  },
-]
+const STARTS = [
+  { key:'materials', label:'我有材料', prompt:'这些积木能搭什么？', hint:'把手边的零件铺开拍张照，\n看看可以拼出哪些作品。', action:'上传零件照片' },
+  { key:'idea', label:'我有想法', prompt:'想把什么变成积木？', hint:'描述你的想法，小搭会帮你列出材料，\n画出成品和每一步的拼法。', action:'写下我的想法' },
+  { key:'reference', label:'看中作品', prompt:'试着搭出喜欢的作品', hint:'上传一张参考图，\n小搭会帮你拆分零件和拼搭步骤。', action:'上传参考图' },
+  { key:'product', label:'我有成品', prompt:'倒着看拆解，学会复原', hint:'拍下从成品到散件的过程，\n小搭会帮你整理复原顺序。', action:'上传拆解视频' },
+] as const
 
 type Step = { id: number; text: string; figure?: string }
 type Msg = {
@@ -145,6 +130,8 @@ export function CreateHub() {
 
   const active = STARTS.find((item) => item.key === mode) ?? STARTS[0]
   const msgs = threads[mode]
+  const draft = useRef<HTMLInputElement>(null)
+  const attachment = useRef<HTMLInputElement>(null)
   const canSend = Boolean(text.trim() || photo || videoName) && !busy
 
   useEffect(() => {
@@ -283,7 +270,7 @@ export function CreateHub() {
 
   return (
     <div className="ch">
-      <PageHead title="创作" />
+      <header className="lib-head"><h1>创作</h1></header>
 
       <div className="ap-seg ch-tabs" role="tablist" aria-label="从哪开始">
         {STARTS.map((item) => (
@@ -308,7 +295,22 @@ export function CreateHub() {
 
       <div className="ch-stage" ref={stageRef}>
         {msgs.length === 0 && !busy ? (
-          <p className="ch-empty">{active.hint}</p>
+          <div className="ch-empty" key={mode}>
+            <div className="create-sketch" aria-hidden>
+              <Brick className="piece-left" color="aqua" />
+              <Brick className="piece-right" color="lemon" />
+              <Brick className="piece-main" color="violet" />
+              <svg viewBox="0 0 200 160" fill="#8b75fa">
+                <path d="M57 22Q59 35 70 36Q59 38 57 50Q55 38 44 36Q55 35 57 22M151 90Q153 99 161 100Q153 101 151 110Q149 101 141 100Q149 99 151 90"/>
+                <circle cx="35" cy="59" r="3"/><circle cx="113" cy="18" r="2" />
+              </svg>
+            </div>
+            <strong>{active.prompt}</strong>
+            <p>{active.hint}</p>
+            <button type="button" className="ch-pick" onClick={() => mode === 'idea' ? draft.current?.focus() : attachment.current?.click()}>
+              {active.action} <Glyph name="arrow" />
+            </button>
+          </div>
         ) : (
           <div className="ch-msgs">
             {msgs.map((msg) => (
@@ -383,6 +385,7 @@ export function CreateHub() {
         <label className="ch-plus" aria-label={mode === 'product' ? '上传视频' : '上传照片'}>
           +
           <input
+            ref={attachment}
             type="file"
             accept={mode === 'product' ? 'video/*' : 'image/*'}
             hidden
@@ -394,9 +397,10 @@ export function CreateHub() {
           />
         </label>
         <input
+          ref={draft}
           className="ch-input"
           value={text}
-          placeholder="说点什么"
+          placeholder={mode === 'idea' ? '比如，一辆能转弯的月球车' : '和小搭说说你的想法'}
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
@@ -406,7 +410,7 @@ export function CreateHub() {
           }}
         />
         <button type="button" className="ch-send" disabled={!canSend} aria-label="发送" onClick={() => void send()}>
-          ↑
+          <Glyph name="arrow" />
         </button>
       </div>
     </div>
