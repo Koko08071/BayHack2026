@@ -1,0 +1,28 @@
+{
+  "two-hand-a": {
+    "m3": 48
+  },
+  "two-hand-b": {
+    "m3": 48
+  },
+  "two-table": {
+    "m3": 48
+  },
+  "one": {
+    "m2": 48
+  },
+  "closed": {
+    "joined": 48
+  },
+  "open-top": {
+    "single": 48
+  },
+  "open-side": {
+    "unknown": 8,
+    "single": 40
+  },
+  "empty-shell": {
+    "single": 45,
+    "unknown": 3
+  }
+}

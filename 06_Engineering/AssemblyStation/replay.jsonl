@@ -1,0 +1,14 @@
+{"seq": 1, "step": 1, "result": "scan", "locations": {"base": [3], "cap": [1], "shell": [2, 4], "axle": [1, 3], "wheel": [2], "dial": [4], "keys": [3]}}
+{"seq": 2, "step": 1, "result": "correct", "locations": {"shell": [2, 4], "axle": [1, 3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 3, "step": 2, "result": "incorrect", "locations": {"shell": [2, 4], "axle": [1, 3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 4, "step": 2, "result": "clear", "locations": {"shell": [2, 4], "axle": [1, 3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 5, "step": 2, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 6, "step": 2, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 7, "step": 3, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 8, "step": 4, "result": "waiting", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 9, "step": 4, "result": "resume", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 10, "step": 4, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 11, "step": 5, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 12, "step": 6, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 13, "step": 7, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}
+{"seq": 14, "step": 8, "result": "correct", "locations": {"shell": [4], "axle": [3], "wheel": [2], "dial": [4], "keys": [3], "stick": [4]}}

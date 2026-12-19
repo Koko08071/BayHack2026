@@ -1,0 +1,202 @@
+{
+  "training": 31103,
+  "trainingOcc": 12195,
+  "occluded": {
+    "all": {
+      "n": 2442,
+      "baseline": 1142,
+      "new": 1734
+    },
+    "visible": {
+      "n": 1402,
+      "baseline": 907,
+      "new": 939
+    },
+    "uncertain": {
+      "n": 1040,
+      "baseline": 235,
+      "new": 795
+    },
+    "kinds": {
+      "shell": {
+        "n": 223,
+        "baseline": 133,
+        "new": 130
+      },
+      "wheel": {
+        "n": 94,
+        "baseline": 58,
+        "new": 67
+      },
+      "dial": {
+        "n": 93,
+        "baseline": 40,
+        "new": 58
+      },
+      "base": {
+        "n": 95,
+        "baseline": 51,
+        "new": 66
+      },
+      "keys": {
+        "n": 99,
+        "baseline": 77,
+        "new": 69
+      },
+      "cap": {
+        "n": 111,
+        "baseline": 61,
+        "new": 78
+      },
+      "axle": {
+        "n": 210,
+        "baseline": 193,
+        "new": 196
+      },
+      "stick": {
+        "n": 79,
+        "baseline": 58,
+        "new": 59
+      },
+      "m2": {
+        "n": 65,
+        "baseline": 35,
+        "new": 26
+      },
+      "m3": {
+        "n": 57,
+        "baseline": 28,
+        "new": 25
+      },
+      "m4": {
+        "n": 50,
+        "baseline": 0,
+        "new": 2
+      },
+      "m5": {
+        "n": 62,
+        "baseline": 37,
+        "new": 44
+      },
+      "m6": {
+        "n": 63,
+        "baseline": 52,
+        "new": 48
+      },
+      "m7": {
+        "n": 58,
+        "baseline": 49,
+        "new": 45
+      },
+      "m8": {
+        "n": 43,
+        "baseline": 35,
+        "new": 26
+      },
+      "hidden": {
+        "n": 1040,
+        "baseline": 235,
+        "new": 795
+      }
+    }
+  },
+  "original": {
+    "all": {
+      "n": 2592,
+      "baseline": 2250,
+      "new": 2201
+    },
+    "visible": {
+      "n": 2151,
+      "baseline": 1919,
+      "new": 1841
+    },
+    "uncertain": {
+      "n": 441,
+      "baseline": 331,
+      "new": 360
+    },
+    "kinds": {
+      "shell": {
+        "n": 360,
+        "baseline": 316,
+        "new": 270
+      },
+      "wheel": {
+        "n": 145,
+        "baseline": 137,
+        "new": 124
+      },
+      "dial": {
+        "n": 137,
+        "baseline": 125,
+        "new": 124
+      },
+      "base": {
+        "n": 138,
+        "baseline": 128,
+        "new": 134
+      },
+      "keys": {
+        "n": 135,
+        "baseline": 124,
+        "new": 121
+      },
+      "cap": {
+        "n": 195,
+        "baseline": 176,
+        "new": 181
+      },
+      "axle": {
+        "n": 381,
+        "baseline": 343,
+        "new": 332
+      },
+      "stick": {
+        "n": 96,
+        "baseline": 96,
+        "new": 96
+      },
+      "m2": {
+        "n": 88,
+        "baseline": 68,
+        "new": 61
+      },
+      "m3": {
+        "n": 88,
+        "baseline": 69,
+        "new": 66
+      },
+      "m4": {
+        "n": 68,
+        "baseline": 19,
+        "new": 20
+      },
+      "m5": {
+        "n": 80,
+        "baseline": 79,
+        "new": 77
+      },
+      "m6": {
+        "n": 128,
+        "baseline": 128,
+        "new": 125
+      },
+      "m7": {
+        "n": 80,
+        "baseline": 79,
+        "new": 78
+      },
+      "m8": {
+        "n": 32,
+        "baseline": 32,
+        "new": 32
+      },
+      "hidden": {
+        "n": 441,
+        "baseline": 331,
+        "new": 360
+      }
+    }
+  }
+}

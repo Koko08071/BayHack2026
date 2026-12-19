@@ -1,0 +1,55 @@
+{
+  "training": 1127,
+  "trainBySource": {
+    "augmented": 140,
+    "capture": 28,
+    "closed": 201,
+    "gap": 180,
+    "partial": 142,
+    "plain": 136,
+    "ridge": 252,
+    "rim": 48
+  },
+  "validation": {
+    "capture": {
+      "total": 18,
+      "closed": 18,
+      "expected": 18
+    },
+    "closed": {
+      "total": 39,
+      "closed": 39,
+      "expected": 39
+    },
+    "gap": {
+      "total": 20,
+      "closed": 0,
+      "expected": 0
+    },
+    "other-angle": {
+      "total": 2,
+      "closed": 2,
+      "expected": 2
+    },
+    "partial": {
+      "total": 18,
+      "closed": 0,
+      "expected": 0
+    },
+    "plain": {
+      "total": 19,
+      "closed": 0,
+      "expected": 0
+    },
+    "ridge": {
+      "total": 18,
+      "closed": 0,
+      "expected": 0
+    },
+    "rim": {
+      "total": 17,
+      "closed": 0,
+      "expected": 0
+    }
+  }
+}

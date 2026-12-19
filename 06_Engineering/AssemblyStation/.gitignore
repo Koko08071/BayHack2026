@@ -1,0 +1,15 @@
+Camera/live/frames/
+Camera/live/session.txt
+*.local
+*.log
+*.bak
+*.exe
+*.py[cod]
+__pycache__/
+.env
+.env.*
+!.env.example
+.venv/
+node_modules/
+Source/mobile/dist/
+Tests/wood-samples/

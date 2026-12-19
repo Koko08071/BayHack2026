@@ -1,0 +1,4 @@
+interface:
+  display_name: "BayHack · 记录拆解与复原"
+  short_description: "采集真实拆解的关键帧和零件去向，按证据反推复原步骤及检查点"
+  default_prompt: "使用 $bayhack-disassembly 记录我接下来的拆解，确认录像后一步步指导复原。"

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>P4 · 灯带配网</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111619;color:#edf5f2;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{width:min(860px,92%);margin:7vh auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #334145;padding-bottom:22px;font-size:14px}header b{letter-spacing:2px}header b:before{content:'';display:inline-block;background:#aff8cc;box-shadow:0 0 14px #95ffb978;border-radius:100%;width:12px;height:12px;margin-right:12px}h1{margin:32px 0 4px;font-size:clamp(27px,4vw,39px)}p,small,summary{color:#acbfc1}p{margin:5px 0 22px}section{background:#1a2225;border:1px solid #344247;border-radius:18px;padding:24px}textarea{background:#0d1214;border:1px solid #3e5055;color:#b5f7cf;display:block;padding:18px;font:17px/1.7 Consolas,monospace;min-height:192px;resize:vertical;width:100%;border-radius:12px;margin:16px 0;outline:none}textarea:focus{border-color:#9de6b8}button,a{font:inherit;cursor:pointer;color:#aaf5cb}button{font-weight:600;padding:10px 18px;border:0;border-radius:10px;background:#adf6c9;color:#10251c}button:disabled{opacity:.45;cursor:default}#connect{background:#36474c;color:white}#msg{min-height:26px;margin:16px 0 0;font-size:15px;color:#b9efcd}#msg.bad{color:#ffb6a4}#lan{background:#194432;color:white;padding:17px 20px;display:block;margin:18px 0;border-radius:12px;overflow-wrap:anywhere}#lan[hidden]{display:none}details{padding:18px 4px;font-size:14px}summary{cursor:pointer}code{font:15px/1.7 Consolas,monospace;color:#b7f3ce}footer{color:#839ba2;font-size:14px;margin:10px 0}.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}.steps span{padding:4px 10px;border:1px solid #37454a;border-radius:8px;font:14px/1.6 Consolas,monospace;color:#afc9ca}
+</style>
+<main>
+<header><b>P4　灯带控制台</b><span id="status">首次配网 · USB</span></header>
+<h1>让灯带连上 Wi-Fi</h1>
+<p>连接 ESP32-S3，选择 COM9。填入 2.4 GHz 网络信息，发送后在局域网控制灯带。</p>
+<section>
+<div class="row"><b>配网 JSON</b><button id="connect">连接 ESP32-S3</button></div>
+<textarea id="json" aria-label="配网 JSON" spellcheck="false" autocomplete="off" autocapitalize="off">{
+  "cmd": "wifi",
+  "name": "",
+  "password": ""
+}</textarea>
+<div class="row"><small>密码会明文显示，发送后清空。仅通过 USB 提交给板子。</small><button id="send" disabled>发送配网指令</button></div>
+<div id="msg" role="status">请点击「连接 ESP32-S3」，在 Chrome 弹窗内选择串口。</div>
+<a id="lan" hidden></a>
+</section>
+<div class="steps"><span>1　GPIO 4 / 6</span><span>2　GPIO 15 / 17</span><span>3　GPIO 1 / 42</span><span>4　GPIO 40 / 38</span></div>
+<details><summary>已经配过网，或想全程用 Wi-Fi？</summary>
+<p>点击连接即可读回已联网设备的控制地址，无需重新输入密码。也可连接自行设定的板子热点，在 Chrome 地址栏输入 http:// 和热点网关地址配网。板子启动后长按 BOOT 3 秒可重新开启热点。</p>
+<p>示例指令会把第 1 组设为红色、第 3 组设为蓝色。请在配网成功后打开的控制页发送。</p><code>{"1":[255,0,0],"3":[0,0,255]}</code></details>
+<footer>每组 2 条 × 10 颗　·　RGB 范围 0–255　·　仅在可信局域网使用</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), initial=$('json').value;
+let port,reader,writer,timer,verified=false,waiting=false,seen=false;
+const note=(t,bad=false)=>{$('msg').textContent=t;$('msg').className=bad?'bad':''};
+const send=s=>writer.write(new TextEncoder().encode(s+'\n'));
+function parseInput(input){
+  try{return JSON.parse(input)}catch{
+    return JSON.parse(input.replace(/"(?:\\.|[^"\\])*"|([{,]\s*)(cmd|name|password)(\s*:)/g,
+      (token,a,key,b)=>key?a+'"'+key+'"'+b:token)
+      .replace(/^(\s*\{\s*"cmd"\s*:\s*)wifi(?=\s*[,}])/,'$1"wifi"'));
+  }
+}
+function handle(line){
+  const m=line.match(/^P4:(idle|online|busy|invalid|accepted)(?::([0-9.]*):([01]))?$/);
+  if(!m)return;
+  const [,state,ip,saved]=m;
+  if(state==='invalid'){waiting=false;$('send').disabled=false;note('设备未接受这条指令，请检查 JSON。',true);return}
+  if(state==='accepted'||state==='busy'){
+    $('status').textContent='正在配网';$('send').disabled=true;$('lan').hidden=true;
+    waiting=true;note('正在连接路由器，请等待约 5–25 秒。');return;
+  }
+  verified=true;$('send').disabled=false;
+  if(state==='online'&&/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){
+    $('status').textContent='Wi-Fi 已连接';$('lan').hidden=false;
+    $('lan').href='http://'+ip+'/';$('lan').textContent='打开 Wi-Fi 灯带控制台　→　'+$('lan').href;
+    if(waiting||!seen)note(saved==='1'?'已保存。电脑与板子连接同一网络后，点击下面的地址。':'本次已连接，配置尚未保存。');
+  }else{
+    $('lan').hidden=true;$('status').textContent='USB 已连接 · 等待配网';
+    if(waiting)note('连接失败，请核对网络和密码后重试。',true);
+    else if(!seen)note('已识别 P4，请填写 name 和 password。');
+  }
+  seen=true;waiting=false;
+}
+async function read(){
+  let rest='';const dec=new TextDecoder();
+  try{while(true){const {value,done}=await reader.read();if(done)break;
+    rest+=dec.decode(value,{stream:true});const lines=rest.split('\n');rest=lines.pop().slice(-512);
+    lines.forEach(line=>handle(line.trim()))}}
+  catch{note('串口已断开，请重新连接。',true)}
+  finally{clearInterval(timer);verified=false;reader.releaseLock();writer.releaseLock();
+    try{await port.close()}catch{}$('connect').disabled=false;$('send').disabled=true;$('status').textContent='USB 未连接'}
+}
+$('connect').onclick=async()=>{
+  if(!navigator.serial)return note('请在桌面 Chrome 中打开，或使用下方 Wi-Fi 热点配网。',true);
+  try{
+    port=await navigator.serial.requestPort({filters:[{usbVendorId:0x1a86,usbProductId:0x55d3}]});
+    await port.open({baudRate:115200});
+    await port.setSignals({dataTerminalReady:false,requestToSend:false});
+    writer=port.writable.getWriter();reader=port.readable.getReader();
+    $('connect').disabled=true;seen=false;waiting=false;note('正在识别 P4…');read();
+    timer=setInterval(()=>send('P4?').catch(()=>{}),1200);await send('P4?');
+  }catch{note('未连接。请确认 USB 已接入、选择 COM9，并关闭占用串口的其他程序。',true)}
+};
+$('send').onclick=async()=>{
+  if(!verified||waiting)return;
+  let c;try{c=parseInput($('json').value)}catch{return note('请检查 JSON 格式，名称和密码需用英文双引号包住。',true)}
+  if(c?.cmd!=='wifi'||typeof c.name!=='string'||!c.name||typeof c.password!=='string'||Object.keys(c).length!==3)return note('请填写 cmd、name、password 三项。',true);
+  const size=t=>new TextEncoder().encode(t).length;
+  if(size(c.name)>32||(c.password&&(size(c.password)<8||size(c.password)>63)))return note('名称不超过 32 字节，密码 8–63 字节，开放网络留空。',true);
+  $('send').disabled=true;$('json').value=initial;$('lan').hidden=true;
+  try{await send(JSON.stringify(c));note('指令已提交，正在等待板子回复。')}catch{note('串口写入失败，请重新连接。',true)}
+};
+window.addEventListener('pagehide',()=>{$('json').value=initial;clearInterval(timer);reader?.cancel().catch(()=>{})});
+</script>
+</html>

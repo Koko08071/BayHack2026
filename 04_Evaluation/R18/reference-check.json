@@ -1,0 +1,38 @@
+{
+  "single": {
+    "n": 5,
+    "previewOnly": 0,
+    "new": 5,
+    "wrongStage": 0
+  },
+  "double": {
+    "n": 5,
+    "previewOnly": 0,
+    "new": 5,
+    "wrongStage": 0
+  },
+  "buttons": {
+    "n": 5,
+    "previewOnly": 0,
+    "new": 5,
+    "wrongStage": 0
+  },
+  "rear": {
+    "n": 5,
+    "previewOnly": 0,
+    "new": 0,
+    "wrongStage": 4
+  },
+  "opposite": {
+    "n": 5,
+    "previewOnly": 0,
+    "new": 0,
+    "wrongStage": 0
+  },
+  "closed": {
+    "n": 5,
+    "previewOnly": 0,
+    "new": 0,
+    "wrongStage": 0
+  }
+}

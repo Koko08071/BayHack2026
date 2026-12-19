@@ -1,0 +1,288 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matter · 现场联调</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101112;color:#f4f4f4;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1140px,94%);margin:0 auto;padding:24px 0}header,.row,.links,.choice{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.6px}h2{font-size:18px}header{margin-bottom:22px}header div{color:#aaa}small,p,label{color:#b2b4ba;font-size:14px}
+b{color:#ffb65f}.grid{display:grid;grid-template-columns:330px 1fr;gap:20px}.card{background:#191b1d;border:1px solid #303236;border-radius:18px;padding:22px}section+section{margin-top:16px}.left{display:flex;flex-direction:column;gap:12px}label{display:block}
+button,a,select,input{font:inherit;border-radius:9px;padding:9px 11px;background:#242629;color:white;border:1px solid #3c3f42}
+select,input{width:100%;margin-top:5px;background:#101113;font-size:14px}button,a{cursor:pointer;text-decoration:none;text-align:center}
+button:hover:not(:disabled),a:hover{border-color:#ffb65f}button:disabled{cursor:default;opacity:.38}
+#qr{width:190px;max-width:100%;margin:3px auto;padding:4px;border-radius:10px;background:white;image-rendering:pixelated}
+#addr{font:12px/1.5 monospace;word-break:break-all;color:#c6cbd1;user-select:all}.links>*{flex:1;font-size:14px;padding:8px 4px}
+#title{font-size:clamp(26px,3vw,39px);line-height:1.25;margin:14px 0 5px;letter-spacing:-1px}
+.tag{font:600 12px monospace;color:#ffb65f;letter-spacing:1px}.pill{color:#9ae5bc;background:#183226;padding:5px 11px;border-radius:16px;font-size:13px}
+#steps,.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+#steps button{text-align:left;line-height:1.45;padding:12px}#steps span{display:block;font:13px monospace;color:#a6a9ad;margin-bottom:6px}
+#steps .sel{background:#38281b;border-color:#ec993e;color:#ffb65f}
+.choice{flex-wrap:wrap;gap:9px}.choice button{flex:auto}.accent{background:#ffac4f;color:#251302;font-weight:bold;border-color:transparent}.err{color:#ff9793}
+.bins div{border:1px solid #383a3e;border-radius:12px;padding:13px;text-align:center;font-weight:600;background:#0f1011}
+.bins span{font:12px monospace;display:block;margin-top:6px}#observed{margin-bottom:8px}
+hr{border:0;border-top:1px solid #343537;margin:18px 0}pre{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 monospace;color:#ffc27e}
+summary{cursor:pointer;color:#bec1c6}#sync,#feedback{white-space:pre-line;overflow-wrap:anywhere}#sync{color:#a7dfc3;margin-top:7px}
+#feedback{color:#ffb65f}#subtitle{min-height:23px}#footer{margin:15px 0 0;font-size:13px}
+[hidden]{display:none!important}@media(max-width:900px){.grid{grid-template-columns:280px 1fr;gap:10px}.card{padding:15px}.bins div,#steps button{padding:9px 4px}}
+@media(max-width:740px){.grid{display:flex;flex-direction:column}header div{display:none}}
+#cameraPreview{width:100%;background:#101113;border-radius:12px;display:block;margin:10px 0;cursor:crosshair;aspect-ratio:16/9}
+#cameraDetails{margin-top:12px}
+#cameraDetails summary{color:#ffbf79}
+#stock{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}
+#stock span{font-size:12px;line-height:1.5;color:#c7cbd0;display:block}
+#stock div{background:#111316;border-radius:8px;padding:6px 9px}
+#steps button{padding:9px 10px}
+#steps span{margin-bottom:3px;color:#eab37b}
+#steps{margin:12px 0}
+#camNote{color:#8adfbc}
+</style>
+<main><header><div class="choice"><svg width="32" height="32" viewBox="0 0 24 26" fill="none" stroke="#ffad52" stroke-width="2"><path d="M2 8 12 2l10 6-10 6-10-6Zm0 5 10 6 10-6M2 18l10 6 10-6"/></svg><h1 style="color:white">Matter <b>19507D</b></h1><div>八动作 · 相机与灯板</div></div><span class="pill" id="online">正在启动</span></header>
+<div class="grid">
+<section class="card left" style="margin-top:0"><h2>手机接入</h2>
+<label>电脑局域网 IP<select id="ip"></select></label>
+<label>连接方式<select id="mode"><option value="auto">自动控灯 · 实体灯板</option><option value="sim">先跑通 · 模拟灯板</option><option value="manual">灯板控制页 · 手动试灯</option><option value="real">其他灯板 · WebSocket</option><option value="setup">首次配网 · 连接灯板热点</option><option value="only">只测试电脑与手机</option></select></label>
+<label id="webLabel" hidden>灯板控制页地址<input type="url" id="web" placeholder="请输入完整的 http:// 地址" spellcheck="false"></label>
+<div id="auto">
+<label>灯板 IP 或控制页地址<input id="panelAddress" placeholder="填写设备配网后的地址" spellcheck="false"></label>
+<button class="accent" style="width:100%;margin-top:10px" id="toggle">开启自动控灯</button>
+<p id="panelStatus" role="status" style="margin-top:8px">开启后立即发送当前步骤的颜色。</p>
+<button id="disconnect" class="err" hidden>强制断开（可能仍亮灯）</button></div>
+<label id="device" hidden>灯板 WebSocket 地址<input id="board" placeholder="ws://board.example:81/lights" spellcheck="false"></label>
+<img id="qr" alt="手机扫码进入移动端" hidden><p id="addr"></p><p id="feedback"></p>
+<div class="links"><button id="copy">复制链接</button><a id="preview" target="_blank" rel="noopener">本机试跑 ↗</a></div>
+<p id="guide"></p></section>
+<div>
+<section class="card">
+<div class="row"><h2>视觉输入</h2><small id="visionCount">手动控制</small></div>
+<div class="choice" style="margin:10px 0 8px">
+<button class="accent" id="cameraStart">开启相机</button><button id="cameraEnd" hidden>关闭相机</button><button id="startVision">监听新增日志</button><button id="replayVision">回放样例</button><button class="err" id="stopVision" hidden>停止接收</button>
+</div>
+<p id="camNote"></p>
+<details id="cameraDetails"><summary>相机画面与格位标定</summary>
+<canvas id="cameraPreview" width="1280" height="720"></canvas>
+<div class="choice"><button id="calibrate">标定五个区域</button><button id="rescan">重新扫描</button><button id="handover">接手检查</button><button id="takeConfirm" class="accent" hidden></button></div><p id="takeNote"></p>
+<p id="roiNote"></p><p>手离开格子后扫描。组装时请在展示区内露出特征面，停留 1–2 秒。</p></details>
+<p id="visionInfo" role="status"></p><p id="visionLast" style="color:#ffbd74"></p>
+<p id="visionError" role="alert" class="err"></p>
+<hr><div class="row"><span id="tag" class="tag">STEP 01 / 08</span><span id="peers">等待手机接入</span></div>
+<h2 id="title">装入双轴</h2><p id="subtitle"></p>
+<div id="steps"><button data-do="1"><span>工序 1</span>组装摇杆</button><button data-do="2"><span>工序 2a</span>插第一根轴</button><button data-do="3"><span>工序 2b</span>插第二根轴</button><button data-do="4"><span>工序 3</span>合上外壳</button><button data-do="5"><span>工序 4</span>装背面长条</button><button data-do="6"><span>工序 5</span>装偏心旋钮</button><button data-do="7"><span>工序 6</span>翻面装四键</button><button data-do="8"><span>工序 7</span>装入摇杆</button></div>
+<div class="choice"><button data-do="prev">上一步</button><button data-do="next" class="accent">下一步 →</button><button data-do="incorrect" class="err">模拟拿错</button><button data-do="clear" hidden>已换对零件</button><button data-do="corrected" disabled>纠正并继续</button><button data-do="resume" hidden>恢复识别</button><button data-do="waiting">模拟遮挡</button><button data-do="finish">完成熄灯</button><button data-do="reset">重置</button></div>
+<hr><h2>移动端回报</h2><p id="sync">等待连接</p>
+</section>
+<section class="card">
+<div class="row"><h2>四格目标灯光</h2><small>由当前步骤计算</small></div>
+<div id="stock"></div><details id="manualLoc"><summary>手动指定格位 · 仅在停止自动输入后使用</summary><p>每格填零件，用空格分隔。可写摇杆座、摇杆帽、壳片、轴、长条、旋钮、四键、摇杆。未定位的零件不亮灯。</p>
+<div id="slots"></div><button id="applySlots">应用格位</button><span id="slotMsg"></span></details>
+<div class="bins" id="goal"></div>
+<div id="manual" hidden><div class="choice"><button id="current">复制当前指令</button><button id="rgb">复制分色</button><button id="off">复制熄灯</button></div>
+<pre id="manualOutput"></pre></div>
+<div class="row"><h2 id="observedTitle">灯板回读</h2><small id="received"></small></div>
+<div class="bins" id="observed"></div><p id="note"></p>
+<details><summary>查看当前拼搭 JSON</summary><pre id="payload"></pre></details>
+</section>
+</div></div>
+<p id="footer">只在可信局域网内运行。切换接入方式后需重新扫码。自动控灯开启时，先点「熄灯并停用」，确认灯灭后再关闭服务窗口。</p></main>
+<script>
+const partNames={base:'摇杆座',cap:'摇杆帽',shell:'壳片',axle:'轴',wheel:'长条',dial:'旋钮',keys:'四键',stick:'摇杆'}
+const el=id=>document.getElementById(id),ip=el('ip'),mode=el('mode'),board=el('board'),qr=el('qr')
+let active=false,stopping=false,panelBusy=false,initialized=false;
+let selectedModel='19507D'
+let address='',busy=false,target=null
+function update(){
+ const host=ip.value+':'+location.port, setup=mode.value==='setup',manual=mode.value==='manual'
+ const auto=mode.value==='auto'
+ el('auto').hidden=!auto
+ const u=new URL('http://'+host+'/display/'+selectedModel)
+ if(auto)u.searchParams.set('relay','1')
+ ip.parentElement.hidden=setup||manual
+ el('webLabel').hidden=!(manual||setup);el('manual').hidden=!manual
+ el('preview').textContent=manual?'打开控制页 ↗':'本机试跑 ↗'
+ el('device').hidden=mode.value!=='real'
+ let err=''
+ if(mode.value==='real'){
+  try{const a=new URL(board.value.trim());if(!['ws:','wss:'].includes(a.protocol)||a.username||a.password||a.search||a.hash||a.host===host&&a.pathname==='/ws')throw Error(); u.searchParams.set('hardware',a.href)}
+  catch{err='请填写灯板联网后的完整 ws:// 或 wss:// 地址。'}
+ }
+ if(mode.value==='sim')u.searchParams.set('hardware','ws://'+host+'/sim-lights')
+ if(manual||setup){
+  try{const v=new URL(el('web').value.trim());if(!['http:','https:'].includes(v.protocol)||v.username||v.password||v.search||v.hash)throw Error();u.href=v.href}
+  catch{err=setup?'请输入串口显示的热点网关 HTTP 地址。':'请填写配网后灯板显示的 HTTP 或 HTTPS 地址。'}
+ }
+ address=err?'':u.href
+ el('addr').textContent=address;el('copy').disabled=!!err;el('preview').hidden=!!err||setup;el('preview').href=address
+ qr.hidden=!!err||(!setup&&!manual&&ip.value==='127.0.0.1')
+ if(!qr.hidden)qr.src='/qr?v='+encodeURIComponent(address)
+ el('feedback').textContent=manual?(err||'手机切回灯板所在的 Wi-Fi 后扫码，或从电脑打开控制页。'):setup?(err||'先让手机连接灯板热点，再扫码打开灯板配网页。'):err||(qr.hidden?'回环地址仅供本机测试。手机接入请选择电脑的 Wi-Fi 地址。':'手机连接同一 Wi-Fi，用系统浏览器打开。')
+ el('guide').textContent={auto:'电脑直接发送四格颜色。开启后，手机扫码同步 3D 画面。退出前请熄灯并停用。',manual:'手动测试时，复制四格 JSON 到灯板页面并发送。分色测试依次为红、绿、蓝、灭。',sim:'无需实物。手机收到步骤后，会把四格 JSON 发到本机模拟灯板。',real:'手机直连灯板。使用外部网络分配的 IP，按固件填写端口和路径。',setup:'在灯板页面保存外部 Wi-Fi 名称和密码。手机切回电脑所在网络后，选择「自动控灯 · 实体灯板」并重新扫码。',only:'手机只显示 3D 拼搭过程，灯光仅预览。'}[mode.value]
+}
+ip.onchange=board.oninput=el('web').oninput=update
+mode.onchange=()=>{el('web').value='';update();refresh()}
+async function panelCommand(action){
+ if(panelBusy)return
+ panelBusy=true
+ el('toggle').disabled=true
+ try{
+  const q=new URLSearchParams({do:action,address:el('panelAddress').value.trim()})
+  const r=await fetch('/panel?'+q,{method:'POST',headers:{'X-Matter':'1'}})
+  if(!r.ok){el('panelStatus').textContent=await r.text();return}
+  render(await r.json())
+ }catch{el('panelStatus').textContent='连接失败，请检查服务窗口'}
+ finally{panelBusy=false;el('toggle').disabled=stopping}
+}
+el('panelAddress').oninput=()=>el('panelStatus').textContent='开启后立即发送当前步骤的颜色。'
+el('toggle').onclick=()=>panelCommand(active?'stop':'start')
+el('disconnect').onclick=()=>panelCommand('disconnect')
+async function copyFrame(frame){
+ if(!frame)return
+ const json=JSON.stringify(frame)
+ try{await navigator.clipboard.writeText(json);el('manualOutput').textContent='已复制，请在灯板网页粘贴并发送。'}
+ catch{el('manualOutput').textContent=json}
+}
+el('current').onclick=()=>copyFrame(target)
+el('rgb').onclick=()=>copyFrame({1:[255,0,0],2:[0,255,0],3:[0,0,255],4:[0,0,0]})
+el('off').onclick=()=>copyFrame({1:[0,0,0],2:[0,0,0],3:[0,0,0],4:[0,0,0]})
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(address);el('copy').textContent='已复制';setTimeout(()=>el('copy').textContent='复制链接',1200)}catch{el('feedback').textContent='请选中上面的地址复制。'}}
+fetch('/ips').then(r=>r.json()).then(list=>{list.forEach(v=>ip.add(new Option(v==='127.0.0.1'?'127.0.0.1 · 仅本机':v,v)));update()})
+function bins(id,f){
+ const box=el(id);box.replaceChildren()
+ for(let i=1;i<=4;i++){
+  const b=document.createElement('div'),c=f&&f[i]
+  b.textContent=i+' 号格'
+  if(c){b.style.background='rgb('+c.join(',')+')';b.style.color=c[0]*.3+c[1]*.59+c[2]*.11>120?'#131313':'white'}
+  const rgb=document.createElement('span');rgb.textContent=c?c.join(' · '):'—';b.append(rgb);box.append(b)
+ }
+}
+for(let i=1;i<=4;i++){
+ const label=document.createElement('label');label.textContent=i+' 号格'
+ const input=document.createElement('input');input.id='slot'+i;label.append(input);el('slots').append(label)
+}
+el('applySlots').onclick=async()=>{
+ const loc={}
+ for(let i=1;i<=4;i++)for(const part of new Set(el('slot'+i).value.split(/[、，,\s]+/).filter(Boolean))){
+  const key=Object.keys(partNames).find(k=>k===part||partNames[k]===part)
+  if(!key){el('slotMsg').textContent='未识别 '+part;return}
+  ;(loc[key]??=[]).push(i)
+ }
+ const r=await fetch('/locations',{method:'POST',body:JSON.stringify(loc),headers:{'X-Matter':'1'}})
+ el('slotMsg').textContent=r.ok?'已应用':await r.text();refresh()
+}
+let visionBusy=false,currentStep=0,currentEpoch=0
+async function visionCommand(action){
+ if(visionBusy||busy)return
+ visionBusy=true
+ el('visionError').textContent=''
+ try{
+  const r=await fetch('/vision?do='+action,{method:'POST',headers:{'X-Matter':'1'}})
+  if(!r.ok){el('visionError').textContent=await r.text();return}
+  render(await r.json())
+ }catch{el('visionError').textContent='无法连接服务器'}
+ finally{visionBusy=false}
+}
+el('startVision').onclick=()=>visionCommand('live')
+el('replayVision').onclick=()=>visionCommand('replay')
+el('stopVision').onclick=()=>visionCommand('stop')
+const handActions=el('steps').innerHTML
+function render(d){
+ const requested=d.state.modelId==='plane'?'plane':'19507D',total=requested==='plane'?15:8
+ if(requested!==selectedModel){
+  selectedModel=requested;update()
+  const list=el('steps')
+  if(requested==='plane'){
+   list.replaceChildren()
+   for(let i=1;i<=total;i++){
+    const button=document.createElement('button')
+    button.dataset.do=String(i)
+    button.textContent=i+' · '+(window.planeKit?.steps[i-1].title||'飞机')
+    list.append(button)
+   }
+  }else list.innerHTML=handActions
+  for(const b of list.querySelectorAll('button'))b.onclick=()=>{if(!busy)refresh(b.dataset.do)}
+ }
+ if(requested==='plane'&&window.planeKit)for(const b of el('steps').querySelectorAll('button')){
+  const text=b.dataset.do+' · '+window.planeKit.steps[Number(b.dataset.do)-1].title
+  if(text!==b.textContent)b.textContent=text
+ }
+ const v=d.vision
+ currentStep=d.step;currentEpoch=d.epoch;window.cameraRender?.(d)
+ el('startVision').disabled=el('replayVision').disabled=v.Mode==='camera'
+ el('cameraStart').hidden=!!v.Mode
+ el('cameraEnd').hidden=v.Mode!=='camera'
+ el('manualLoc').hidden=!!v.Mode
+ el('stock').replaceChildren()
+ for(let i=1;i<=4;i++){
+  const box=document.createElement('div');box.textContent=i+' 号格'
+  const parts=document.createElement('span')
+  parts.textContent=Object.entries(d.locations||{}).filter(([k,a])=>a.includes(i)).map(([k])=>partNames[k]).join('、')||'未定位'
+  box.append(parts);el('stock').append(box)
+ }
+ el('visionCount').textContent=({camera:'相机联动',live:'实时日志',replay:'样例回放'}[v.Mode]||'手动控制')+' · 生效 '+v.Accepted+' · 忽略 '+v.Ignored
+ el('startVision').hidden=el('replayVision').hidden=!!v.Mode
+ el('stopVision').hidden=!v.Mode||v.Mode==='camera'
+ el('visionInfo').textContent=v.Health||'监听 vision.jsonl 的新增行。回放会从第 1 步开始，已开启的灯板会随步骤变化。'
+ el('visionLast').textContent=v.Last?v.At+' · '+v.Last:'' 
+ const n=d.step,s=d.status
+ el('online').textContent='服务运行中 · '+location.port
+ el('tag').textContent=n===total+1?'COMPLETE':n?'STEP '+n+' / '+total:'STANDBY'
+ el('title').textContent=d.state.title||['等待开始', '组装摇杆', '插第一根轴', '插第二根轴', '合上外壳', '装背面长条', '装偏心旋钮', '翻面装四键', '装入摇杆', '拼搭完成'][n]
+ el('peers').textContent=d.clients.length?d.clients.length+' 个显示端在线':'等待手机接入'
+ el('subtitle').textContent=d.state.error?.message||(n===total+1?'目标为四格全灭。':s==='waiting'?'识别暂停，灯光保持原状。':n?d.state.hint:'点击第一步开始新一轮。')
+ document.querySelectorAll('[data-do]').forEach(b=>{
+   const a=b.dataset.do;b.classList.toggle('sel',+a===n)
+   b.disabled=['incorrect','waiting'].includes(a)&&(!n||n===total+1||s==='waiting')||a==='next'&&(n===total+1||s==='waiting'||s==='incorrect')
+   if(a==='corrected'){
+     b.hidden=s==='waiting'
+     b.disabled=s!=='incorrect'
+     b.textContent=n===total?'纠正并完成':'纠正并继续'
+     b.classList.toggle('accent',s==='incorrect')
+   }
+   if(a==='resume')b.hidden=s!=='waiting'
+   if(a==='prev')b.disabled=n<2
+   if(a==='clear')b.hidden=s!=='incorrect'
+   if(v.Mode==='camera'&&['incorrect','clear','corrected'].includes(a))b.disabled=true
+   if(v.Mode==='camera'&&a==='next')b.disabled=n===total+1||s==='waiting'
+   if(v.Mode&&v.Mode!=='camera'&&a!=='reset'&&a!=='finish')b.disabled=true
+   if(a==='next')b.textContent=v.Mode==='camera'?'人工通过':n===total?'完成 →':n===0?'开始 →':'下一步 →'
+ })
+ el('sync').textContent=d.clients.map((p,i)=>'显示端 '+(i+1)+'  ·  '+(p.Revision===d.state.revision?'当前步骤已同步':'等待同步')+'  ·  '+({relay:'电脑控灯',real:'手机直连',sim:'模拟灯板',preview:'仅预览'}[p.Channel]||'等待回报')+' '+p.Board).join('\n')||'请用手机扫码，或点击「本机试跑」。'
+ const p=d.panel,wasActive=active
+ active=p.Active;stopping=p.Stopping
+ if(active&&mode.value!=='auto'){mode.value='auto';update()}
+ mode.disabled=active
+ el('panelAddress').disabled=active
+ if(active)el('panelAddress').value=p.Address.slice(7)
+ if(!initialized||wasActive!==active||active){
+  el('panelStatus').textContent=p.Message||'开启后立即发送当前步骤的颜色。'
+  el('panelStatus').style.color=active&&p.Confirmed?'#9ae5bc':'#ffb65f'
+ }
+ initialized=true
+ el('toggle').disabled=stopping
+ el('toggle').textContent=stopping?'正在熄灯…':active?'熄灯并停用':'开启自动控灯'
+ el('disconnect').hidden=!stopping
+ target=d.target;bins('goal',d.target)
+ const auto=mode.value==='auto'
+ el('observedTitle').textContent=auto?'实体灯板回读':'模拟灯板实收'
+ bins('observed',auto?(active?p.Groups:null):d.lamps?d.observed:null)
+ el('received').textContent=auto?(active?p.Writes+' 次发送 · '+(p.At||'等待首帧'):'自动控灯未开启'):d.lamps?d.count+' 帧 · '+(d.at||'等待首帧'):'未接入模拟灯板'
+ el('note').textContent=auto?(p.Message||'开启后显示灯板返回的四组 RGB。'):d.lamps&&d.observed?(JSON.stringify(d.observed)===JSON.stringify(d.target)?'实收与目标一致':'实收与目标不同，请核对连接'):'当前没有模拟灯板回报。'
+ el('payload').textContent=JSON.stringify(d.state,null,2)
+}
+let uiBuild,refreshing=false,refreshSerial=0
+async function refresh(action){
+ if((busy||panelBusy||visionBusy||refreshing)&&!action)return
+ const serial=++refreshSerial
+ refreshing=true
+ if(action)busy=true
+ try{
+  const r=await fetch(action?'/action?do='+action+'&from='+currentStep+'&epoch='+currentEpoch:'/state',
+   {signal:AbortSignal.timeout(5000),...(action?{method:'POST',headers:{'X-Matter':'1'}}:{})})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(serial!==refreshSerial)return
+  if(uiBuild!=null&&uiBuild!==data.uiBuild&&!data.vision.Mode){location.reload();return}
+  uiBuild??=data.uiBuild
+  if(action||(!busy&&!panelBusy&&!visionBusy))render(data)
+ }catch{el('online').textContent='连接异常，请检查服务窗口'}
+ finally{if(serial===refreshSerial)refreshing=false;if(action)busy=false}
+}
+document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{if(!busy)refresh(b.dataset.do)})
+refresh();setInterval(()=>refresh(),650)
+</script><script src="/sensor.js"></script></html>

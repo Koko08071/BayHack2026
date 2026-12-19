@@ -1,0 +1,113 @@
+{
+  "source": "MaixCAM2-20261218-201806.mp4",
+  "duration": 91.3,
+  "root": "手柄",
+  "events": [
+    {
+      "time": [
+        24,
+        28
+      ],
+      "parent": "手柄",
+      "children": [
+        "四键主体",
+        "摇杆组件"
+      ],
+      "observed": "右侧圆槽露出，带帽组件置于桌面右侧",
+      "action": "握绿色底座压入正面右槽",
+      "check": "正面左四键、右摇杆",
+      "verified": true
+    },
+    {
+      "time": [
+        29,
+        37
+      ],
+      "parent": "四键主体",
+      "children": [
+        "背面组件",
+        "四键"
+      ],
+      "observed": "取下四小键，正面双槽空出",
+      "action": "沿长轴翻回正面，四键装在长条背后的左槽",
+      "check": "四个小键朝外，右槽留空",
+      "verified": true
+    },
+    {
+      "time": [
+        38,
+        44
+      ],
+      "parent": "背面组件",
+      "children": [
+        "长条壳体",
+        "旋钮"
+      ],
+      "observed": "翻面，取下偏心小凸点圆盘",
+      "action": "背面右槽装入旋钮，凸点朝外",
+      "check": "背面左长条、右旋钮",
+      "verified": true
+    },
+    {
+      "time": [
+        45,
+        51
+      ],
+      "parent": "长条壳体",
+      "children": [
+        "合拢壳体",
+        "长条"
+      ],
+      "observed": "取下条形键，四槽皆空",
+      "action": "背面左槽压入长条，平行长边",
+      "check": "底座贴平，右槽空出",
+      "verified": true
+    },
+    {
+      "time": [
+        52,
+        58
+      ],
+      "parent": "合拢壳体",
+      "children": [
+        "双轴正壳",
+        "背壳"
+      ],
+      "observed": "两半分开，双轴留在一侧",
+      "action": "背壳对齐两轴，先按中间再压两端",
+      "check": "侧缝均匀，圆槽朝外",
+      "verified": true
+    },
+    {
+      "time": [
+        59,
+        70
+      ],
+      "parent": "双轴正壳",
+      "children": [
+        "正壳",
+        "轴甲",
+        "轴乙"
+      ],
+      "observed": "依次拔出两根轴放在壳上方",
+      "action": "两根轴逐根插入腰部十字孔",
+      "check": "两轴平行且露出相近，两端孔空出",
+      "verified": true
+    },
+    {
+      "time": [
+        71,
+        77
+      ],
+      "parent": "摇杆组件",
+      "children": [
+        "摇杆座",
+        "摇杆帽"
+      ],
+      "observed": "分开帽与座，露出中心短柱",
+      "action": "帽底孔对准中心短柱轻压",
+      "check": "帽沿平整",
+      "verified": true
+    }
+  ]
+}

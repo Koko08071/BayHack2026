@@ -1,0 +1,1044 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matter · 实时组装台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101112;color:#f4f4f4;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1140px,94%);margin:0 auto;padding:24px 0}header,.row,.links,.choice{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.6px}h2{font-size:18px}header{margin-bottom:22px}header div{color:#aaa}small,p,label{color:#b2b4ba;font-size:14px}
+b{color:#ffb65f}.grid{display:grid;grid-template-columns:330px 1fr;gap:20px}.card{background:#191b1d;border:1px solid #303236;border-radius:18px;padding:22px}section+section{margin-top:16px}.left{display:flex;flex-direction:column;gap:12px}label{display:block}
+button,a,select,input{font:inherit;border-radius:9px;padding:9px 11px;background:#242629;color:white;border:1px solid #3c3f42}
+select,input{width:100%;margin-top:5px;background:#101113;font-size:14px}button,a{cursor:pointer;text-decoration:none;text-align:center}
+button:hover:not(:disabled),a:hover{border-color:#ffb65f}button:disabled{cursor:default;opacity:.38}
+#qr{width:190px;max-width:100%;margin:3px auto;padding:4px;border-radius:10px;background:white;image-rendering:pixelated}
+#addr{font:12px/1.5 monospace;word-break:break-all;color:#c6cbd1;user-select:all}.links>*{flex:1;font-size:14px;padding:8px 4px}
+#title{font-size:clamp(26px,3vw,39px);line-height:1.25;margin:14px 0 5px;letter-spacing:-1px}
+.tag{font:600 12px monospace;color:#ffb65f;letter-spacing:1px}.pill{color:#9ae5bc;background:#183226;padding:5px 11px;border-radius:16px;font-size:13px}
+#steps,.bins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+#steps button{text-align:left;line-height:1.45;padding:12px}#steps span{display:block;font:13px monospace;color:#a6a9ad;margin-bottom:6px}
+#steps .sel{background:#38281b;border-color:#ec993e;color:#ffb65f}
+.choice{flex-wrap:wrap;gap:9px}.choice button{flex:auto}.accent{background:#ffac4f;color:#251302;font-weight:bold;border-color:transparent}.err{color:#ff9793}
+.bins div{border:1px solid #383a3e;border-radius:12px;padding:13px;text-align:center;font-weight:600;background:#0f1011}
+.bins span{font:12px monospace;display:block;margin-top:6px}#observed{margin-bottom:8px}
+hr{border:0;border-top:1px solid #343537;margin:18px 0}pre{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.45 monospace;color:#ffc27e}
+summary{cursor:pointer;color:#bec1c6}#sync,#feedback{white-space:pre-line;overflow-wrap:anywhere}#sync{color:#a7dfc3;margin-top:7px}
+#feedback{color:#ffb65f}#subtitle{min-height:23px}#footer{margin:15px 0 0;font-size:13px}
+[hidden]{display:none!important}@media(max-width:900px){.grid{grid-template-columns:280px 1fr;gap:10px}.card{padding:15px}.bins div,#steps button{padding:9px 4px}}
+@media(max-width:740px){.grid{display:flex;flex-direction:column}header div{display:none}}
+#cameraPreview{width:100%;background:#101113;border-radius:12px;display:block;margin:10px 0;cursor:crosshair;aspect-ratio:16/9}
+#cameraDetails{margin-top:12px}
+#cameraDetails summary{color:#ffbf79}
+#stock{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}
+#stock span{font-size:12px;line-height:1.5;color:#c7cbd0;display:block}
+#stock div{background:#111316;border-radius:8px;padding:6px 9px}
+#steps button{padding:9px 10px}
+#steps span{margin-bottom:3px;color:#eab37b}
+#steps{margin:12px 0}
+#camNote{color:#8adfbc}
+</style>
+<style>
+body:has(#workbench:not([hidden])){background:#e8eeed}
+#workbench{display:grid;grid-template-columns:minmax(0, 59fr) minmax(360px,41fr);gap:12px;height:100dvh;min-height:520px;padding:12px;color:#172f30;font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+#workbench svg{height:20px;width:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#watch{position:relative;isolation:isolate;overflow:hidden;min-height:0;background:#101d23;color:#f8fbff;border-radius:17px;container-type:size;--in:clamp(12px,2.4cqw,24px)}
+#stream,#ambient,#bins{position:absolute;inset:0}
+#stream{display:grid;place-items:center;background:radial-gradient(ellipse at center,#223941 0%,#101c23 90%)}
+#stream:before{content:"";position:absolute;inset:0;background:radial-gradient(#aed9ee1a 1px,transparent 1.2px) 50% 50%/20px 20px}
+#ambient{width:100%;height:100%;object-fit:cover;filter:blur(26px) brightness(.56);transform:scale(1.16)}
+#stream #cameraPreview{position:relative;margin:0;width:min(100cqw,177.777cqh);height:auto;border-radius:0;background:transparent;cursor:default}
+#watch:not(.calibrating):not(.overview) #cameraPreview{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#watch:not(.overview) #ambient{display:none}
+#watch.calibrating #cameraPreview{cursor:crosshair}
+#fitFrame{color:#cefff1;background:none;border:0;border-left:1px solid #ffffff40;border-radius:0;padding:0 0 0 9px;line-height:1.3}
+#fitFrame:hover{color:white}
+#watch:not(.live) #fitFrame{display:none}
+#watch.calibrating #bins,#watch.calibrating #cameraLabel{display:none}
+#watch.calibrating #stream{inset:42px 0 64px;container-type:size}
+#watch.calibrating #camBar{display:block;position:absolute;top:10px;left:5%;width:90%;text-align:center;font-weight:600;color:#fed579}
+#hintCam{position:absolute;left:12%;right:12%;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:8px;color:#b6c9d0;text-align:center;pointer-events:none}
+#hintCam strong{font-size:18px;color:#f5fbff}
+#hintCam svg{width:48px;height:48px;stroke-width:1.2;color:#92b7bb;margin-bottom:4px}
+#cameraLabel,#cameraTools{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;background:#102027dc;border:1px solid #ffffff26;backdrop-filter:blur(12px);border-radius:12px;white-space:nowrap}
+#cameraLabel{top:var(--in);padding:7px 12px;font-size:12px;gap:8px;border-radius:20px}
+#cameraLabel:before{content:"";width:7px;height:7px;border-radius:50%;background:#83959c}
+#watch.live #cameraLabel:before{background:#50e2aa;box-shadow:0 0 0 4px #50e2aa21}
+#visionZone{position:absolute;left:50%;top:calc(50% + 84px);transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;pointer-events:none;padding:4px 10px 4px 5px;border-radius:10px;border:1px solid #b3f4df99;background:#112f32ed;color:#e5fff6;font-size:13px;font-weight:600;box-shadow:0 2px 8px #00191626}
+#visionZone strong{display:grid;place-items:center;background:#8aedd0;color:#103932;border-radius:6px;width:22px;height:22px;font:700 14px system-ui}
+#watch.live #visionZone{top:min(calc(100% - 82px),calc(50% + max(var(--zoneByWidth),var(--zoneByHeight))))}
+#watch.live.overview #visionZone{top:calc(50% + min(var(--zoneByWidth),var(--zoneByHeight)))}
+#watch.calibrating #visionZone{display:none}
+#cameraTools{bottom:var(--in);padding:5px;gap:2px}
+#cameraTools #queueMode{background:#8aedd0;color:#123b33}
+#cameraTools #undoEntry,#cameraTools #restartBins{color:#ffdc9c}
+#restartDialog{box-sizing:border-box;width:min(370px,90vw);padding:22px;border:1px solid #d5e6df;background:#fff;color:#173732;border-radius:17px;box-shadow:0 18px 70px #0b191f45}
+#restartDialog::backdrop{background:#06161b91}
+#restartDialog h2{font-size:18px;margin:0 0 10px;color:inherit}
+#restartDialog p{font-size:14px;line-height:1.7;color:#47605d;margin:0 0 20px}
+#restartDialog form{display:flex;justify-content:flex-end;gap:10px}
+#restartDialog button{background:#fff;color:#264743;border-color:#c6d8d3;padding:8px 14px;font-size:14px}
+#restartDialog #confirmRestart{background:#b93831;color:white;border-color:#b93831}
+#queueGuide{position:absolute;top:14%;left:50%;transform:translateX(-50%);max-width:51%;text-align:center;font-size:13px;border-radius:10px;background:#11242be0;color:#fff;padding:6px 11px;pointer-events:none}
+#watch:has(.bin.wrong) #queueGuide,#watch:has(.bin.wrong) #visionZone{background:#992c26;color:white;border-color:#ff8d83}
+#watch:has(.bin.wrong) #visionZone strong{background:#ff6961;color:#29100e}
+@container(max-width:640px){#cameraTools button{padding:7px 5px!important;font-size:11px!important}#queueGuide{font-size:12px;top:13%}}
+@container(max-width:380px){#queueGuide{top:35%;max-width:80%}}
+
+#cameraTools button{font:600 13px "Microsoft YaHei",sans-serif;background:none;padding:9px 11px;color:#f5fbff;border:0;border-radius:8px}
+#cameraTools button:hover{background:#ffffff20}
+#cameraTools #cameraStart{background:#8aedd0;color:#0d3831}
+#cameraTools #cameraEnd{color:#ffbbb3}
+#bins{pointer-events:none}
+.bin{position:absolute;display:grid;grid-template-rows:auto 1fr auto;gap:6px;width:clamp(100px,21cqw,186px);height:clamp(106px,min(24cqh,23cqw),194px);padding:8px;border:1px solid #ffffff45;border-radius:14px;background:#11242bda;backdrop-filter:blur(14px);box-shadow:0 5px 18px #00121526;color:white;overflow:hidden}
+.bin[data-bin="1"],.bin[data-bin="2"]{left:var(--in)}
+.bin[data-bin="3"],.bin[data-bin="4"]{right:var(--in)}
+.bin[data-bin="1"],.bin[data-bin="3"]{top:var(--in)}
+.bin[data-bin="2"],.bin[data-bin="4"]{bottom:var(--in)}
+.bin.active{border-color:#ffcf60;box-shadow:inset 0 0 0 1px #ffcf60,0 3px 14px #0002;color:#ffdb81}
+.bin.wrong{border-color:#ff6057;box-shadow:inset 0 0 0 1px #ff6057;background:#451e24db;color:#ff9994}
+.binTop{display:flex;align-items:center;justify-content:space-between;line-height:20px;font-size:12px}
+.binTop strong{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#ffffff20;font:700 14px system-ui}
+.active .binTop strong{background:#ffd166;color:#452e09}.wrong .binTop strong{background:#ef4946;color:white}
+.binModels{min-height:0;display:grid;grid-template-columns:repeat(var(--cols,1),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-items:stretch;gap:2px;background:radial-gradient(ellipse,#fff,#e3ebec);border-radius:8px;overflow:hidden;padding:2px}
+.binModels:empty{background:#ffffff0b;place-items:center}
+.binModels:empty:after{content:"";width:22px;height:14px;border:1.5px dashed #94a9ab;border-radius:4px;opacity:.7}
+.binModels .piece{position:relative;min-width:0;min-height:0;display:grid;place-items:center;border-radius:6px;overflow:hidden}
+.piece img{position:absolute;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #23394225)}
+.piece .removePiece{pointer-events:auto;position:absolute;top:0;right:0;display:grid;place-items:center;width:26px;height:26px;max-height:100%;max-width:100%;border:0;padding:0;border-radius:50%;background:transparent;isolation:isolate;color:#fff;font:600 17px/1 Arial,sans-serif;touch-action:manipulation}
+.removePiece::before{content:"";position:absolute;z-index:-1;width:18px;height:18px;border-radius:50%;background:#ce3e39;box-shadow:0 0 0 1.5px #fff,0 1px 4px #48262742}
+.removePiece:hover::before,.removePiece:focus-visible::before{background:#ab211c}
+.removePiece:focus-visible{outline:2px solid #193d42;outline-offset:-2px}
+.piece.taken .removePiece{z-index:1}
+@container(max-width:620px){.piece .removePiece{width:21px;height:21px;font-size:15px}.removePiece::before{width:15px;height:15px}.binModels:has(.piece:nth-child(3)) .piece img{width:calc(100% - 12px);left:0}.binModels:has(.piece:nth-child(3)) .piece.taken:after{left:0;right:auto;bottom:0}}
+.piece.taken img{opacity:.45}
+.piece.taken:after{content:"↗";position:absolute;bottom:2px;right:2px;border-radius:50%;width:15px;height:15px;text-align:center;background:#455d63;color:white;font:bold 11px/15px system-ui}
+.bin.active .piece.needed{background:#ffe8a1a8;box-shadow:inset 0 0 0 1px #f1b637}
+.bin.wrong .piece.taken:after{content:"!";background:#d73731}
+.bin{grid-template-rows:auto minmax(0,1fr) auto}
+.binName{min-width:0}
+.binName{font-size:12px;line-height:16px;text-align:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#sidebar{display:grid;grid-template-rows:minmax(0,56fr) minmax(210px,44fr);gap:12px;min-width:0;min-height:0}
+#rightSide,#result{min-height:0;min-width:0}
+#result{background:white;border:1px solid #d3e1de;border-radius:16px;display:flex;overflow:hidden;flex-direction:column}
+#feedbackHead,#signalRow{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap}
+#feedbackHead h2{font-size:16px;display:flex;align-items:center;gap:8px}
+#feedbackHead svg{color:#086d60}
+#connections,#panelState{margin-left:auto;font-size:12px;color:#59716e}
+#reviewText{margin:0 14px;padding:10px 13px;border-radius:10px;background:#eaf7f2;color:#075b50}
+#decision{font-size:15px;font-weight:700}
+#how{font-size:13px;margin-top:3px;max-height:4.5em;overflow:auto}
+#result[data-status=incorrect] #reviewText{background:#fff0ed;color:#ae2d25}
+#result[data-status=waiting] #reviewText{background:#fff5d9;color:#895813}
+#events{min-height:0;overflow:auto;flex:1;margin:6px 0 4px;padding:0 16px;list-style:none;scrollbar-width:thin}
+#events li{display:flex;gap:10px;align-items:baseline;padding:7px 0;font-size:13px;color:#314c4c}
+#events li+li{border-top:1px solid #edf2f1}
+#events time{font:12px Consolas,monospace;color:#728683}
+#events li:before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#95aca8;align-self:flex-start;margin-top:6px}
+#events .bad{color:#be352b}#events .bad:before{background:#e95449}#events .ok:before{background:#13a581}#events .change:before{background:#eba641}
+#signalRow{padding-block:9px;border-top:1px solid #e5eeeb;font-size:12px;color:#536c68}
+#signals{display:flex;gap:8px}#signals span{display:flex;align-items:center;gap:4px}#signals i{width:10px;height:10px;border:1px solid #0001;border-radius:50%}
+#panelState.alert{color:#ad4e27}
+#backHome{margin-bottom:12px;background:#17453a;border:1px solid #448677}
+@container(max-width:620px){#cameraTools{padding:4px}#cameraTools button{font-size:12px;padding:8px 7px}.bin{padding:6px;gap:4px}.binTop strong{width:19px;height:19px}.binName{font-size:11px}}
+@container(max-width:650px){#cameraTools #modelChoice{min-width:0;font-size:11px;padding:4px 1px}#cameraTools{width:max-content;max-width:95%;justify-content:center;flex-wrap:wrap}}
+@container(max-width:524px){#cameraTools{bottom:calc(var(--in) + 116px)}#cameraLabel{font-size:11px;padding:6px 8px;gap:5px}.bin{height:106px;width:96px}#cameraTools button{padding:7px 10px}#watch.calibrating #cameraTools{bottom:10px}}
+@media(max-width:1100px),(max-height:690px){#workbench,#sidebar{gap:8px}#workbench{padding:8px}#feedbackHead,#signalRow{padding:8px 12px}#reviewText{padding:7px 10px;margin:0 10px}#decision{font-size:14px}#how,#events li{font-size:12px}#events{margin:4px 0;padding:0 12px}#events li{padding:5px 0}#how{max-height:3em}}
+@container(max-width:380px){#cameraLabel{top:128px}#hintCam{font-size:12px}#hintCam svg{display:none}}
+@media(max-width:790px){#workbench{height:auto;grid-template-columns:1fr}#watch{height:clamp(470px,72dvh,740px)}#sidebar{height:clamp(620px,95dvh,900px)}}
+#planeStage{min-width:0;min-height:0;background:#f6faf9;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:1px solid #cfdfdc;border-radius:16px;overflow:hidden;color:#183d38}
+#planeStage[hidden]{display:none}
+#planeStage header,#planeStage footer{display:flex;align-items:center;gap:8px;background:white;padding:10px 12px}
+#planeStage header b{color:#123734;font-size:17px;flex:1}#planeCount{font-weight:600;color:#076c60}
+#planeStage button,#modelChoice{background:white;color:#19443c;border:1px solid #d6e4e1;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit}
+#planeStage button:disabled{opacity:.48;cursor:default}
+#planeStage #planenext{background:#06695c;color:white}
+#planeSeek{flex:1;min-width:30px;accent-color:#00695c}
+#planeView{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(#dce8e7 .7px,transparent .9px) 0 0/18px 18px}
+#planeView canvas{width:100%;height:100%;display:block}
+#planeChip,#planeHome{position:absolute;z-index:1}
+#planeChip{top:12px;left:14px;padding:4px 10px;border-radius:8px;background:#e3f6ed;color:#086355;font-weight:600;font-size:13px}
+#planeHome{right:12px;bottom:10px}
+#planeStage.blank>*{visibility:hidden}
+#planeStage:fullscreen,#planeStage:fullscreen #planeView,#planeStage.clean,#planeStage.clean #planeView{background:#000;border:0;border-radius:0}
+#planeStage:fullscreen,#planeStage.clean{display:block}
+#planeStage:fullscreen #planeView,#planeStage.clean #planeView{height:100%}
+#planeStage:fullscreen :is(header,footer,button,span),#planeStage.clean :is(header,footer,button,span){display:none}
+.mirror-x canvas{transform:scaleX(-1)}.mirror-y canvas{transform:scaleY(-1)}
+#modelChoice{flex:none;width:auto;min-width:82px;color:white;background:#254043;padding:5px;font-size:12px;border:1px solid #ffffff40}#modelChoice option{color:white;background:#1f3a3b}#rightSide[hidden]{display:none!important}
+</style>
+<div id="workbench">
+<article id="watch" aria-label="实时画面">
+ <div id="stream"><canvas id="ambient" width="160" height="90" hidden aria-hidden="true"></canvas>
+ <div id="hintCam"><svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4"/><circle cx="12" cy="12" r="5"/></svg><strong id="hintTitle">等待相机接入</strong><span id="hintText">开启相机后，四角将显示识别到的零件模型</span></div></div>
+ <div id="visionZone" aria-label="5 号区域，中央视觉识别区"><strong>5</strong> 号区域</div>
+ <div id="bins" aria-label="四格零件模型"></div><div id="queueGuide" hidden></div>
+ <div id="cameraLabel"><span id="cameraStatus">实时画面</span><button id="fitFrame" title="切换画面显示范围">全景</button></div><div id="camBar" hidden></div>
+ <div id="cameraTools"><select id="modelChoice" aria-label="装配模型"><option value="19507D">手柄</option><option value="plane">黄翼飞机</option></select><button id="queueMode" hidden>开始组装</button><button id="undoEntry" hidden>撤销</button><button id="restartBins" type="button" hidden>重新分框</button><button id="openConsole">控制台</button></div>
+</article>
+<dialog id="restartDialog" aria-labelledby="restartTitle" aria-describedby="restartInfo">
+ <h2 id="restartTitle">重新分框？</h2>
+ <p id="restartInfo">将清空四个料格的记录和本轮组装进度。请移开合件，拆成散件后从 1 号框重新录入。</p>
+ <form method="dialog"><button value="cancel" autofocus>取消</button><button value="restart" id="confirmRestart">确认重新分框</button></form>
+</dialog>
+<div id="sidebar">
+ <div id="rightSide" data-blank></div>
+<section id="planeStage" class="blank" hidden>
+ <header><b id="planeTitle"></b><span id="planeCount"></span><button id="planeFull">投影</button></header>
+ <div id="planeView"><span id="planeChip"></span><button id="planeHome">视角复位</button></div>
+ <footer><button id="planePlay">暂停</button><input type="range" aria-label="飞机动画进度" min="0" max="1000" id="planeSeek"><button id="planeprev">上一步</button><button id="planenext">下一步</button></footer>
+</section>
+ <article id="result">
+ <div id="feedbackHead"><h2><svg viewBox="0 0 24 24"><path d="M12 3v3M2 12v4m20-4v4"/><rect x="5" y="6" width="14" height="14" rx="3"/><path d="M9 11v2m6-2v2M10 16h4"/></svg>AI 反馈</h2><span id="connections"></span></div>
+ <div id="reviewText" role="status"><div id="decision">正在同步服务器</div><div id="how"></div></div>
+ <ol id="events" aria-label="识别日志，最新在前" aria-live="polite"></ol>
+ <div id="signalRow">目标灯位<div id="signals"></div><span id="panelState"></span></div>
+ </article>
+</div>
+</div>
+<main hidden id="original"><button id="backHome">← 返回组装台</button><header><div class="choice"><svg width="32" height="32" viewBox="0 0 24 26" fill="none" stroke="#ffad52" stroke-width="2"><path d="M2 8 12 2l10 6-10 6-10-6Zm0 5 10 6 10-6M2 18l10 6 10-6"/></svg><h1 style="color:white">Matter <b>19507D</b></h1><div>八动作 · 相机与灯板</div></div><span class="pill" id="online">正在启动</span></header>
+<div class="grid">
+<section class="card left" style="margin-top:0"><h2>手机接入</h2>
+<label>电脑局域网 IP<select id="ip"></select></label>
+<label>连接方式<select id="mode"><option value="auto">自动控灯 · 实体灯板</option><option value="sim">先跑通 · 模拟灯板</option><option value="manual">灯板控制页 · 手动试灯</option><option value="real">其他灯板 · WebSocket</option><option value="setup">首次配网 · 连接灯板热点</option><option value="only">只测试电脑与手机</option></select></label>
+<label id="webLabel" hidden>灯板控制页地址<input type="url" id="web" placeholder="请输入完整的 http:// 地址" spellcheck="false"></label>
+<div id="auto">
+<label>灯板 IP 或控制页地址<input id="panelAddress" placeholder="填写设备配网后的地址" spellcheck="false"></label>
+<button class="accent" style="width:100%;margin-top:10px" id="toggle">开启自动控灯</button>
+<p id="panelStatus" role="status" style="margin-top:8px">开启后立即发送当前步骤的颜色。</p>
+<button id="disconnect" class="err" hidden>强制断开（可能仍亮灯）</button></div>
+<label id="device" hidden>灯板 WebSocket 地址<input id="board" placeholder="ws://board.example:81/lights" spellcheck="false"></label>
+<img id="qr" alt="手机扫码进入移动端" hidden><p id="addr"></p><p id="feedback"></p>
+<div class="links"><button id="copy">复制链接</button><a id="preview" target="_blank" rel="noopener">本机试跑 ↗</a></div>
+<p id="guide"></p></section>
+<div>
+<section class="card">
+<div class="row"><h2>视觉输入</h2><small id="visionCount">手动控制</small></div>
+<div class="choice" style="margin:10px 0 8px">
+<button class="accent" id="cameraStart">开启相机</button><button id="cameraEnd" hidden>关闭相机</button><button id="startVision">监听新增日志</button><button id="replayVision">回放样例</button><button class="err" id="stopVision" hidden>停止接收</button>
+</div>
+<p id="camNote"></p>
+<details id="cameraDetails"><summary>相机画面与格位标定</summary>
+<canvas id="cameraPreview" width="1280" height="720"></canvas>
+<div class="choice"><button id="calibrate">标定五个区域</button><button id="rescan">重新扫描</button><button id="handover">接手检查</button><button id="takeConfirm" class="accent" hidden></button></div><p id="takeNote"></p>
+<p id="roiNote"></p><p>手离开格子后扫描。组装时请在展示区内露出特征面，停留 1–2 秒。</p></details>
+<p id="visionInfo" role="status"></p><p id="visionLast" style="color:#ffbd74"></p>
+<p id="visionError" role="alert" class="err"></p>
+<hr><div class="row"><span id="tag" class="tag">STEP 01 / 08</span><span id="peers">等待手机接入</span></div>
+<h2 id="title">装入双轴</h2><p id="subtitle"></p>
+<div id="steps"><button data-do="1"><span>工序 1</span>组装摇杆</button><button data-do="2"><span>工序 2a</span>插第一根轴</button><button data-do="3"><span>工序 2b</span>插第二根轴</button><button data-do="4"><span>工序 3</span>合上外壳</button><button data-do="5"><span>工序 4</span>装背面长条</button><button data-do="6"><span>工序 5</span>装偏心旋钮</button><button data-do="7"><span>工序 6</span>翻面装四键</button><button data-do="8"><span>工序 7</span>装入摇杆</button></div>
+<div class="choice"><button data-do="prev">上一步</button><button data-do="next" class="accent">下一步 →</button><button data-do="incorrect" class="err">模拟拿错</button><button data-do="clear" hidden>已换对零件</button><button data-do="corrected" disabled>纠正并继续</button><button data-do="resume" hidden>恢复识别</button><button data-do="waiting">模拟遮挡</button><button data-do="finish">完成熄灯</button><button data-do="reset">重置</button></div>
+<hr><h2>移动端回报</h2><p id="sync">等待连接</p>
+</section>
+<section class="card">
+<div class="row"><h2>四格目标灯光</h2><small>由当前步骤计算</small></div>
+<div id="stock"></div><details id="manualLoc"><summary>手动指定格位 · 仅在停止自动输入后使用</summary><p>每格填零件，用空格分隔。可写摇杆座、摇杆帽、壳片、轴、长条、旋钮、四键、摇杆。未定位的零件不亮灯。</p>
+<div id="slots"></div><button id="applySlots">应用格位</button><span id="slotMsg"></span></details>
+<div class="bins" id="goal"></div>
+<div id="manual" hidden><div class="choice"><button id="current">复制当前指令</button><button id="rgb">复制分色</button><button id="off">复制熄灯</button></div>
+<pre id="manualOutput"></pre></div>
+<div class="row"><h2 id="observedTitle">灯板回读</h2><small id="received"></small></div>
+<div class="bins" id="observed"></div><p id="note"></p>
+<details><summary>查看当前拼搭 JSON</summary><pre id="payload"></pre></details>
+</section>
+</div></div>
+<p id="footer">只在可信局域网内运行。切换接入方式后需重新扫码。自动控灯开启时，先点「熄灯并停用」，确认灯灭后再关闭服务窗口。</p></main>
+<script>
+const partNames={base:'摇杆座',cap:'摇杆帽',shell:'壳片',axle:'轴',wheel:'长条',dial:'旋钮',keys:'四键',stick:'摇杆'}
+const el=id=>document.getElementById(id),ip=el('ip'),mode=el('mode'),board=el('board'),qr=el('qr')
+let active=false,stopping=false,panelBusy=false,initialized=false;
+let selectedModel='19507D'
+let address='',busy=false,target=null
+function update(){
+ const host=ip.value+':'+location.port, setup=mode.value==='setup',manual=mode.value==='manual'
+ const auto=mode.value==='auto'
+ el('auto').hidden=!auto
+ const u=new URL('http://'+host+'/display/'+selectedModel)
+ if(auto)u.searchParams.set('relay','1')
+ ip.parentElement.hidden=setup||manual
+ el('webLabel').hidden=!(manual||setup);el('manual').hidden=!manual
+ el('preview').textContent=manual?'打开控制页 ↗':'本机试跑 ↗'
+ el('device').hidden=mode.value!=='real'
+ let err=''
+ if(mode.value==='real'){
+  try{const a=new URL(board.value.trim());if(!['ws:','wss:'].includes(a.protocol)||a.username||a.password||a.search||a.hash||a.host===host&&a.pathname==='/ws')throw Error(); u.searchParams.set('hardware',a.href)}
+  catch{err='请填写灯板联网后的完整 ws:// 或 wss:// 地址。'}
+ }
+ if(mode.value==='sim')u.searchParams.set('hardware','ws://'+host+'/sim-lights')
+ if(manual||setup){
+  try{const v=new URL(el('web').value.trim());if(!['http:','https:'].includes(v.protocol)||v.username||v.password||v.search||v.hash)throw Error();u.href=v.href}
+  catch{err=setup?'请输入串口显示的热点网关 HTTP 地址。':'请填写配网后灯板显示的 HTTP 或 HTTPS 地址。'}
+ }
+ address=err?'':u.href
+ el('addr').textContent=address;el('copy').disabled=!!err;el('preview').hidden=!!err||setup;el('preview').href=address
+ qr.hidden=!!err||(!setup&&!manual&&ip.value==='127.0.0.1')
+ if(!qr.hidden)qr.src='/qr?v='+encodeURIComponent(address)
+ el('feedback').textContent=manual?(err||'手机切回灯板所在的 Wi-Fi 后扫码，或从电脑打开控制页。'):setup?(err||'先让手机连接灯板热点，再扫码打开灯板配网页。'):err||(qr.hidden?'回环地址仅供本机测试。手机接入请选择电脑的 Wi-Fi 地址。':'手机连接同一 Wi-Fi，用系统浏览器打开。')
+ el('guide').textContent={auto:'电脑直接发送四格颜色。开启后，手机扫码同步 3D 画面。退出前请熄灯并停用。',manual:'手动测试时，复制四格 JSON 到灯板页面并发送。分色测试依次为红、绿、蓝、灭。',sim:'无需实物。手机收到步骤后，会把四格 JSON 发到本机模拟灯板。',real:'手机直连灯板。使用外部网络分配的 IP，按固件填写端口和路径。',setup:'在灯板页面保存外部 Wi-Fi 名称和密码。手机切回电脑所在网络后，选择「自动控灯 · 实体灯板」并重新扫码。',only:'手机只显示 3D 拼搭过程，灯光仅预览。'}[mode.value]
+}
+ip.onchange=board.oninput=el('web').oninput=update
+mode.onchange=()=>{el('web').value='';update();refresh()}
+async function panelCommand(action){
+ if(panelBusy)return
+ panelBusy=true
+ el('toggle').disabled=true
+ try{
+  const q=new URLSearchParams({do:action,address:el('panelAddress').value.trim()})
+  const r=await fetch('/panel?'+q,{method:'POST',headers:{'X-Matter':'1'}})
+  if(!r.ok){el('panelStatus').textContent=await r.text();return}
+  render(await r.json())
+ }catch{el('panelStatus').textContent='连接失败，请检查服务窗口'}
+ finally{panelBusy=false;el('toggle').disabled=stopping}
+}
+el('panelAddress').oninput=()=>el('panelStatus').textContent='开启后立即发送当前步骤的颜色。'
+el('toggle').onclick=()=>panelCommand(active?'stop':'start')
+el('disconnect').onclick=()=>panelCommand('disconnect')
+async function copyFrame(frame){
+ if(!frame)return
+ const json=JSON.stringify(frame)
+ try{await navigator.clipboard.writeText(json);el('manualOutput').textContent='已复制，请在灯板网页粘贴并发送。'}
+ catch{el('manualOutput').textContent=json}
+}
+el('current').onclick=()=>copyFrame(target)
+el('rgb').onclick=()=>copyFrame({1:[255,0,0],2:[0,255,0],3:[0,0,255],4:[0,0,0]})
+el('off').onclick=()=>copyFrame({1:[0,0,0],2:[0,0,0],3:[0,0,0],4:[0,0,0]})
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(address);el('copy').textContent='已复制';setTimeout(()=>el('copy').textContent='复制链接',1200)}catch{el('feedback').textContent='请选中上面的地址复制。'}}
+fetch('/ips').then(r=>r.json()).then(list=>{list.forEach(v=>ip.add(new Option(v==='127.0.0.1'?'127.0.0.1 · 仅本机':v,v)));update()})
+function bins(id,f){
+ const box=el(id);box.replaceChildren()
+ for(let i=1;i<=4;i++){
+  const b=document.createElement('div'),c=f&&f[i]
+  b.textContent=i+' 号格'
+  if(c){b.style.background='rgb('+c.join(',')+')';b.style.color=c[0]*.3+c[1]*.59+c[2]*.11>120?'#131313':'white'}
+  const rgb=document.createElement('span');rgb.textContent=c?c.join(' · '):'—';b.append(rgb);box.append(b)
+ }
+}
+for(let i=1;i<=4;i++){
+ const label=document.createElement('label');label.textContent=i+' 号格'
+ const input=document.createElement('input');input.id='slot'+i;label.append(input);el('slots').append(label)
+}
+el('applySlots').onclick=async()=>{
+ const loc={}
+ for(let i=1;i<=4;i++)for(const part of new Set(el('slot'+i).value.split(/[、，,\s]+/).filter(Boolean))){
+  const key=Object.keys(partNames).find(k=>k===part||partNames[k]===part)
+  if(!key){el('slotMsg').textContent='未识别 '+part;return}
+  ;(loc[key]??=[]).push(i)
+ }
+ const r=await fetch('/locations',{method:'POST',body:JSON.stringify(loc),headers:{'X-Matter':'1'}})
+ el('slotMsg').textContent=r.ok?'已应用':await r.text();refresh()
+}
+let visionBusy=false,currentStep=0,currentEpoch=0
+async function visionCommand(action){
+ if(visionBusy||busy)return
+ visionBusy=true
+ el('visionError').textContent=''
+ try{
+  const r=await fetch('/vision?do='+action,{method:'POST',headers:{'X-Matter':'1'}})
+  if(!r.ok){el('visionError').textContent=await r.text();return}
+  render(await r.json())
+ }catch{el('visionError').textContent='无法连接服务器'}
+ finally{visionBusy=false}
+}
+el('startVision').onclick=()=>visionCommand('live')
+el('replayVision').onclick=()=>visionCommand('replay')
+el('stopVision').onclick=()=>visionCommand('stop')
+const handActions=el('steps').innerHTML
+function render(d){
+ const requested=d.state.modelId==='plane'?'plane':'19507D',total=requested==='plane'?15:8
+ if(requested!==selectedModel){
+  selectedModel=requested;update()
+  const list=el('steps')
+  if(requested==='plane'){
+   list.replaceChildren()
+   for(let i=1;i<=total;i++){
+    const button=document.createElement('button')
+    button.dataset.do=String(i)
+    button.textContent=i+' · '+(window.planeKit?.steps[i-1].title||'飞机')
+    list.append(button)
+   }
+  }else list.innerHTML=handActions
+  for(const b of list.querySelectorAll('button'))b.onclick=()=>{if(!busy)refresh(b.dataset.do)}
+ }
+ if(requested==='plane'&&window.planeKit)for(const b of el('steps').querySelectorAll('button')){
+  const text=b.dataset.do+' · '+window.planeKit.steps[Number(b.dataset.do)-1].title
+  if(text!==b.textContent)b.textContent=text
+ }
+ const v=d.vision
+ currentStep=d.step;currentEpoch=d.epoch;window.cameraRender?.(d)
+ el('startVision').disabled=el('replayVision').disabled=v.Mode==='camera'
+ el('cameraStart').hidden=!!v.Mode
+ el('cameraEnd').hidden=v.Mode!=='camera'
+ el('manualLoc').hidden=!!v.Mode
+ el('stock').replaceChildren()
+ for(let i=1;i<=4;i++){
+  const box=document.createElement('div');box.textContent=i+' 号格'
+  const parts=document.createElement('span')
+  parts.textContent=Object.entries(d.locations||{}).filter(([k,a])=>a.includes(i)).map(([k])=>partNames[k]).join('、')||'未定位'
+  box.append(parts);el('stock').append(box)
+ }
+ el('visionCount').textContent=({camera:'相机联动',live:'实时日志',replay:'样例回放'}[v.Mode]||'手动控制')+' · 生效 '+v.Accepted+' · 忽略 '+v.Ignored
+ el('startVision').hidden=el('replayVision').hidden=!!v.Mode
+ el('stopVision').hidden=!v.Mode||v.Mode==='camera'
+ el('visionInfo').textContent=v.Health||'监听 vision.jsonl 的新增行。回放会从第 1 步开始，已开启的灯板会随步骤变化。'
+ el('visionLast').textContent=v.Last?v.At+' · '+v.Last:'' 
+ const n=d.step,s=d.status
+ el('online').textContent='服务运行中 · '+location.port
+ el('tag').textContent=n===total+1?'COMPLETE':n?'STEP '+n+' / '+total:'STANDBY'
+ el('title').textContent=d.state.title||['等待开始', '组装摇杆', '插第一根轴', '插第二根轴', '合上外壳', '装背面长条', '装偏心旋钮', '翻面装四键', '装入摇杆', '拼搭完成'][n]
+ el('peers').textContent=d.clients.length?d.clients.length+' 个显示端在线':'等待手机接入'
+ el('subtitle').textContent=d.state.error?.message||(n===total+1?'目标为四格全灭。':s==='waiting'?'识别暂停，灯光保持原状。':n?d.state.hint:'点击第一步开始新一轮。')
+ document.querySelectorAll('[data-do]').forEach(b=>{
+   const a=b.dataset.do;b.classList.toggle('sel',+a===n)
+   b.disabled=['incorrect','waiting'].includes(a)&&(!n||n===total+1||s==='waiting')||a==='next'&&(n===total+1||s==='waiting'||s==='incorrect')
+   if(a==='corrected'){
+     b.hidden=s==='waiting'
+     b.disabled=s!=='incorrect'
+     b.textContent=n===total?'纠正并完成':'纠正并继续'
+     b.classList.toggle('accent',s==='incorrect')
+   }
+   if(a==='resume')b.hidden=s!=='waiting'
+   if(a==='prev')b.disabled=n<2
+   if(a==='clear')b.hidden=s!=='incorrect'
+   if(v.Mode==='camera'&&['incorrect','clear','corrected'].includes(a))b.disabled=true
+   if(v.Mode==='camera'&&a==='next')b.disabled=n===total+1||s==='waiting'
+   if(v.Mode&&v.Mode!=='camera'&&a!=='reset'&&a!=='finish')b.disabled=true
+   if(a==='next')b.textContent=v.Mode==='camera'?'人工通过':n===total?'完成 →':n===0?'开始 →':'下一步 →'
+ })
+ el('sync').textContent=d.clients.map((p,i)=>'显示端 '+(i+1)+'  ·  '+(p.Revision===d.state.revision?'当前步骤已同步':'等待同步')+'  ·  '+({relay:'电脑控灯',real:'手机直连',sim:'模拟灯板',preview:'仅预览'}[p.Channel]||'等待回报')+' '+p.Board).join('\n')||'请用手机扫码，或点击「本机试跑」。'
+ const p=d.panel,wasActive=active
+ active=p.Active;stopping=p.Stopping
+ if(active&&mode.value!=='auto'){mode.value='auto';update()}
+ mode.disabled=active
+ el('panelAddress').disabled=active
+ if(active)el('panelAddress').value=p.Address.slice(7)
+ if(!initialized||wasActive!==active||active){
+  el('panelStatus').textContent=p.Message||'开启后立即发送当前步骤的颜色。'
+  el('panelStatus').style.color=active&&p.Confirmed?'#9ae5bc':'#ffb65f'
+ }
+ initialized=true
+ el('toggle').disabled=stopping
+ el('toggle').textContent=stopping?'正在熄灯…':active?'熄灯并停用':'开启自动控灯'
+ el('disconnect').hidden=!stopping
+ target=d.target;bins('goal',d.target)
+ const auto=mode.value==='auto'
+ el('observedTitle').textContent=auto?'实体灯板回读':'模拟灯板实收'
+ bins('observed',auto?(active?p.Groups:null):d.lamps?d.observed:null)
+ el('received').textContent=auto?(active?p.Writes+' 次发送 · '+(p.At||'等待首帧'):'自动控灯未开启'):d.lamps?d.count+' 帧 · '+(d.at||'等待首帧'):'未接入模拟灯板'
+ el('note').textContent=auto?(p.Message||'开启后显示灯板返回的四组 RGB。'):d.lamps&&d.observed?(JSON.stringify(d.observed)===JSON.stringify(d.target)?'实收与目标一致':'实收与目标不同，请核对连接'):'当前没有模拟灯板回报。'
+ el('payload').textContent=JSON.stringify(d.state,null,2)
+ window.onSnapshot?.(d)
+}
+let uiBuild,refreshing=false,refreshSerial=0
+async function refresh(action){
+ if((busy||panelBusy||visionBusy||refreshing)&&!action)return
+ const serial=++refreshSerial
+ refreshing=true
+ if(action)busy=true
+ try{
+  const r=await fetch(action?'/action?do='+action+'&from='+currentStep+'&epoch='+currentEpoch:'/state',
+   {signal:AbortSignal.timeout(5000),...(action?{method:'POST',headers:{'X-Matter':'1'}}:{})})
+  if(!r.ok)throw Error()
+  const data=await r.json()
+  if(serial!==refreshSerial)return
+  if(uiBuild!=null&&uiBuild!==data.uiBuild&&!data.vision.Mode){location.reload();return}
+  uiBuild??=data.uiBuild
+  if(action||(!busy&&!panelBusy&&!visionBusy))render(data)
+ }catch{el('online').textContent='连接异常，请检查服务窗口'}
+ finally{if(serial===refreshSerial)refreshing=false;if(action)busy=false}
+}
+document.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{if(!busy)refresh(b.dataset.do)})
+refresh();setInterval(()=>refresh(),650)
+</script><script src="/sensor.js"></script><script>// One presentation area in the original 1280 x 720 frame, independent of CSS cropping.
+const presentationZone={x:352,y:144,w:576,h:432}
+function observations(d){
+ const z=presentationZone
+ // A stored shell can brush a corner with its padded 2-D rectangle.
+ // Ignore only tiny incursions, while keeping genuinely clipped parts uncertain.
+ const intersects=([x,y,w,h])=>{
+  const dx=Math.min(x+w,z.x+z.w)-Math.max(x,z.x)
+  const dy=Math.min(y+h,z.y+z.h)-Math.max(y,z.y)
+  return dx>0&&dy>0&&(Math.min(dx,dy)>10||dx*dy>=.04*w*h)
+ }
+ const inside=([,x,y,w,h])=>w>0&&h>0&&x>=z.x&&y>=z.y&&x+w<=z.x+z.w&&y+h<=z.y+z.h
+ const inventory=(d.inventory||[]).map(([k,x,y,w,h])=>[k,x-w/2,y-h/2,w,h])
+ const views=(d.views||[]).filter(b=>b[5]>=.67)
+ const held=(d.boxes||[]).filter(inside)
+ const hands=d.handRegions?.length?d.handRegions.some(intersects):d.hands
+ return {inventory,views,held,hands,intersects,inside}
+}
+function singleSubject(d,scene,step,phase){
+ const {inventory,views,held,hands,intersects,inside}=observations(d)
+ const candidates=[...views,...inventory].filter(b=>intersects(b.slice(1)))
+ const shell=scene.features.find(f=>f[0]==='shell')
+ const visible=[...new Set(scene.visible)]
+ const target=['pick','join'].includes(phase)?step:phase==='return'?step-1:0
+ const fromScene=shell?['shell',(shell[2]-shell[4]/2)/.375,(shell[3]-shell[5]/2)/.375,shell[4]/.375,shell[5]/.375]:null
+ const center=([,x,y,w,h])=>[x+w/2,y+h/2]
+ const close=(a,b)=>{
+  const [x,y]=center(a),[u,v]=center(b)
+  return Math.hypot(x-u,y-v)<Math.max(a[3],a[4],b[3],b[4])*.57
+ }
+ // When presented at an angle, the top lip of the joystick can look like a
+ // rocker bar. Prefer the fitted cap and cylinder over detached skin patches.
+ if(target===1&&!shell&&scene.assembled&&scene.loose?.length===1&&visible.length===1&&visible[0]===0){
+  const g=scene.loose[0]
+  const body=['m1',(g.x-g.w/2)/.375,(g.y-g.w/2)/.375,g.w/.375,g.w/.375]
+  const distinct=[...inventory,...held].some(b=>inside(b)&&!close(b,body))
+  if(distinct||!inside(body))return ['unknown']
+  if(g.side||g.r>.56)return body
+ }
+ // The pink outline and the fitted components are measured within the guide.
+ // Padded view proposals often include a thumb or extend outside the guide.
+ // Use the actual housing for a completed fit, still rejecting a second part.
+ const fit=visible[0]+1
+ const requiredBody=phase==='pick'&&step>=3&&fit===step-1
+ if(shell&&fit>=2&&(fit===target||requiredBody)&&(fit!==4||scene.closedSide)&&visible.length===1&&
+    scene.features.filter(f=>f[0]==='shell').length===1&&inside(fromScene)){
+  const distinct=[...inventory,...held].some(b=>inside(b)&&!close(b,fromScene))
+  if(distinct)return ['unknown']
+  return ['m'+fit,...fromScene.slice(1)]
+ }
+ if(candidates.some(b=>!inside(b)))return ['unknown']
+ const separate=[]
+ for(const box of candidates)if(!separate.some(b=>close(b,box)))separate.push(box)
+ if(visible.length>1||held.length>1)return ['unknown']
+ if(shell){
+  if(!inside(fromScene))return ['unknown']
+  if(separate.some(b=>!close(b,fromScene)))return ['unknown']
+  const state=visible[0]
+  // A step number cannot distinguish the two exterior faces.
+  const closed=scene.closedSide
+  const kind=state===undefined||state===3&&!closed?'shell':'m'+(state+1)
+  return [kind,...fromScene.slice(1)]
+ }
+ if(separate.length>1&&!held.length)return ['unknown']
+ let subject=held[0]||separate[0]
+ const view=views.find(v=>inside(v)&&subject&&close(v,subject))
+ if(view&&!held.length&&view[5]<.85){
+  // A weak colour patch alone (e.g. a laptop sticker) is not an intake event.
+  const shape=inventory.find(b=>inside(b)&&close(b,view))
+  if(!shape)return ['unknown']
+  subject=shape
+ }else if(view&&(!held.length||view[5]>.84))subject=view
+ if(!subject&&scene.loose?.length===1){
+  const g=scene.loose[0]
+  subject=['stick',(g.x-g.w/2)/.375,(g.y-g.w/2)/.375,g.w/.375,g.w/.375]
+ }
+ if(!subject)return [hands||d.foreground?'unknown':'empty']
+ if(!inside(subject))return ['unknown']
+ // A side-on stick has its orange cap outside the green rim. A rocker bar sits inside it.
+ const sideStick=scene.assembled&&scene.loose?.length===1&&scene.loose[0].side
+ if(subject[0]==='stick'||sideStick||scene.assembled&&target===1&&subject[0]!=='base')
+  return ['m1',...subject.slice(1,5)]
+ return subject.slice(0,5)
+}
+singleSubject.zone=presentationZone
+// One camera observation per frame. Group fitted controls and pins with their
+// own housing before looking for the second, physically separate, input.
+singleSubject.assembly=function(d,scene,step,phase,carry){
+ const {inside}=observations(d)
+ const bodies=[]
+ const box=(kind,x,y,w,h)=>[kind,(x-w/2)/.375,(y-h/2)/.375,w/.375,h/.375]
+ const housings=scene.housings||scene.features.filter(f=>f[0]==='shell').map(f=>({
+  x:f[2],y:f[3],w:f[4],h:f[5],stage:scene.visible[0]+1
+ }))
+ // Measure both sockets in the same frame. Only the carried long-bar body
+ // can be verified in-place with a separately located dial during step 6.
+ // A generic m6 observation alone is never a pickup pair.
+ let sockets=null
+ const view=d.backView
+ if((step===6||step===7)&&view&&housings.length<=1&&
+    !(scene.visible||[]).some(v=>v>=6)){
+  const {body,bar,dial}=view
+  const valid=b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&inside(['',...b])
+  if([body,bar,dial].every(valid)){
+   const [x,y,w,h]=body, z=presentationZone
+   const nested=([a,b,c,e])=>a>=x&&b>=y&&a+c<=x+w&&b+e<=y+h
+   const separate=Math.hypot(bar[0]+bar[2]/2-dial[0]-dial[2]/2,bar[1]+bar[3]/2-dial[1]-dial[3]/2)
+   const same=housings.every(s=>Math.abs(s.x/.375-x-w/2)<w*.28&&Math.abs(s.y/.375-y-h/2)<h*.28)
+   if(same&&nested(bar)&&nested(dial)&&separate>.33*Math.max(w,h)&&
+      x>z.x+1&&y>z.y+1&&x+w<z.x+z.w-1&&y+h<z.y+z.h-1){
+    bodies.push(['m6',...body])
+    scene={...scene,visible:[5]}
+    if(step===6&&phase==='pick'&&carry==='m5')sockets=[['m5',...bar],['dial',...dial]]
+   }
+  }
+ }
+ // A verified waist pair is stronger than the downscaled orange mask.
+ // At step 4 exposed pins are evidence against a closed housing.
+ const pins=d.pinView
+ if(step>=2&&step<=4&&pins&&inside(pins)&&['m2','m3'].includes(pins[0])&&housings.length<=1){
+  bodies.push(pins.slice(0,5))
+  scene={...scene,visible:[pins[0]==='m3'?2:1],closedSide:false}
+ }
+ // A fitted control needs visible seating on a single matching pink body.
+ // Never use the back of a finished controller to confirm the front.
+ if(!bodies.length&&housings.length===1&&d.fittedViews?.length===1&&step>=5){
+  const view=d.fittedViews[0],stage=Number(view[0].slice(1)),s=housings[0]
+  const [,x,y,w,h,p]=view
+  const same=Math.hypot(s.x/.375-x-w/2,s.y/.375-y-h/2)<.14*Math.max(w,h)
+  const relevant=phase==='join'?stage===step:stage===step-1
+  if(same&&relevant&&inside(view)&&p>=.78&&stage>=5&&stage<=8&&
+     (!s.stage||s.stage===4||s.stage===stage)){
+   bodies.push(view.slice(0,5))
+   scene={...scene,visible:[stage-1]}
+  }
+ }
+ // A carried result is inventory, never proof that a new single shell is joined.
+ if((step===4&&phase==='join'||step===5)&&d.shellView?.[0]==='joined'&&housings.length<=1&&
+    !(scene.visible||[]).some(v=>v!==3)){
+  const [,x,y,w,h]=d.shellView
+  if(inside(['m4',x,y,w,h])){
+   scene={...scene,closedSide:true,visible:[3]}
+   bodies.push(['m4',x,y,w,h])
+  }
+ }
+ if(!bodies.length)for(const {x,y,w,h,stage} of housings){
+  const bare=!stage||stage===4&&(!scene.closedSide||d.shellView?.[0]==='single')
+  bodies.push(box(bare?'shell':'m'+stage,x,y,w,h))
+ }
+ // In the final pair the four buttons on the housing are also visible, so
+ // the single-module assembled flag alone cannot identify the loose stick.
+ // The orange rim is often only a few pixels wide when the bottom faces up.
+ // Use the full component footprint and never infer a fit from the step alone.
+ const zone=d.zoneParts||[]
+ const fitted=zone.find(b=>b[0]==='stick'&&b[5]>=.72&&inside(b))
+ const verifyStick=step===1&&phase==='join'||step===2&&phase==='return'
+ const separateStick=step===8&&phase==='pick'&&fitted&&!bodies.some(([,x,y,w,h])=>
+  Math.abs(fitted[1]+fitted[3]/2-x-w/2)<w/2&&Math.abs(fitted[2]+fitted[4]/2-y-h/2)<h/2)
+ if(verifyStick&&zone.length>1)return [['unknown']]
+ if(fitted&&(verifyStick&&!bodies.length||separateStick)){
+  bodies.push(['m1',...fitted.slice(1,5)])
+  if(verifyStick)scene={...scene,visible:[0],assembled:true}
+ }else if(verifyStick&&zone.some(b=>b[5]>=.8&&b[0]!=='stick')){
+  // A confident dial, bar or loose cap must not pass via the older colour rule.
+  return [['unknown']]
+ }else if((step===1||phase==='return'&&step===2)&&scene.assembled||step===8&&scene.loose?.length===1){
+  for(const g of scene.loose||[]){
+   if(g.side||g.r>.56)bodies.push(box('m1',g.x,g.y,g.w,g.w))
+  }
+ }
+ if(bodies.some(b=>!inside(b)))return [['unknown']]
+ // Once the two inputs have been verified, measure the fitted feature itself.
+ // A fingertip can create a padded pose or a stale held-part box. Neither
+ // counts as another object unless the current pixels also support it.
+ if((phase==='join'||sockets)&&bodies.length===1&&bodies[0][0]==='m'+step&&
+    scene.visible.length===1&&scene.visible[0]===step-1){
+  const body=bodies[0], [,x,y,w,h]=body
+  const z=presentationZone
+  if(x<=z.x+1||y<=z.y+1||x+w>=z.x+z.w-1||y+h>=z.y+z.h-1)return [['unknown']]
+  const {inventory,held,views,intersects,hands}=observations(d)
+  const external=b=>{
+   const [,u,v,a,c]=b
+   if(!intersects([u,v,a,c]))return false
+   const cx=u+a/2,cy=v+c/2
+   if(cx>=x-4&&cx<=x+w+4&&cy>=y-4&&cy<=y+h+4)return false
+   // The elevated rim of a sideways joystick can overhang its base.
+   return !(step===1&&b[0]==='cap'&&scene.loose?.[0]?.side&&
+     Math.hypot(cx-x-w/2,cy-y-h/2)<.69*w)
+  }
+  const separate=[...inventory,...(d.batch||[]).filter(b=>b[5]>=.55)].some(external)
+  if(!separate){
+   const extra=[...held,...views.filter(b=>b[5]>=.9)].some(b=>inside(b)&&external(b))
+   if(!extra||hands&&!(d.batch||[]).some(b=>b[5]>=.4&&external(b)))return sockets||[body]
+   return [['unknown']]
+  }
+  // Do not turn a partial view of an extra component into a successful fit.
+  return [['unknown']]
+ }
+ const group=singleSubject.batch(d,scene,bodies)
+ if(group.length!==1)return group
+ if(group[0][0]==='unknown'&&bodies.length)return group
+ // For a lone target retain the close-up and hand-held pose checks.
+ if(!bodies.length && ['empty','unknown'].includes(group[0][0])){
+  const one=singleSubject(d,scene,step,phase)
+  if(one[0]==='m'+step&&phase==='join')return [['unknown']]
+  if(one[0]!=='empty')return [one]
+ }
+ return group
+}
+// During intake fuse detections by position, never by class. Two separated
+// axles must survive, while contour, pose and hand boxes for one axle count once.
+singleSubject.boxCapacity=5
+singleSubject.batch=function(d,scene,bodies=null){
+ const observed=observations(d)
+ const {hands,intersects,inside}=observed
+ const uncertain=[['unknown']]
+ const inZone=b=>intersects(b.slice(1))
+ const separate=b=>!bodies?.some(([,x,y,w,h])=>{
+  const cx=b[1]+b[3]/2,cy=b[2]+b[4]/2
+  return cx>=x-4&&cx<=x+w+4&&cy>=y-4&&cy<=y+h+4
+ })
+ const inventory=observed.inventory.filter(separate),views=observed.views.filter(separate),held=observed.held.filter(separate)
+ const trained=(d.batch||[]).filter(b=>b[5]>=.55&&inZone(b)&&separate(b))
+ // Supplement missing detections, without duplicating an object or counting
+ // a mounted feature on a housing as another loose part.
+ const extra=(d.zoneParts||[]).filter(b=>b[5]>=.85&&inside(b)&&separate(b))
+ if(!bodies&&extra.some(b=>b[0]==='stick'))return uncertain
+ const supported=extra.filter(b=>b[0]!=='stick'&&!trained.some(p=>{
+  const dx=Math.min(p[1]+p[3],b[1]+b[3])-Math.max(p[1],b[1])
+  const dy=Math.min(p[2]+p[4],b[2]+b[4])-Math.max(p[2],b[2])
+  return dx>0&&dy>0&&dx*dy>.25*Math.min(p[3]*p[4],b[3]*b[4])
+ }))
+ const complete=[...(bodies||[]),...trained.filter(inside).map(b=>b.slice(0,5)),...supported.map(b=>b.slice(0,5))]
+ // Count excess objects before the usual overlap rejection. Even crowded
+ // scenes must raise the four-light warning instead of admitting a subset.
+ if(complete.length>singleSubject.boxCapacity)return complete
+ if(!bodies&&(scene.assembled||scene.closedSide||scene.visible.some(v=>v!==3)))return uncertain
+ if((bodies||trained.length>=2)&&trained.some(b=>!inside(b)))return uncertain
+ const center=b=>[b[1]+b[3]/2,b[2]+b[4]/2]
+ const span=b=>Math.max(b[3],b[4])
+ const matches=(a,b)=>{
+  const [x,y]=center(a),[u,v]=center(b)
+  return Math.hypot(x-u,y-v)<.38*Math.min(span(a),span(b))+4
+ }
+ const items=(complete.length>=2||bodies||extra.length)?complete:[]
+ if(items.length){
+  // Ignore one large, merged colour proposal covering several classified
+  // instances, but retain well separated objects missed by the model.
+  const covered=b=>{
+   const [x,y]=center(b)
+   return items.some(p=>matches(p,b)||x>=p[1]&&x<=p[1]+p[3]&&y>=p[2]&&y<=p[2]+p[4])||
+    items.filter(p=>{const [a,c]=center(p);return a>=b[1]&&a<=b[1]+b[3]&&c>=b[2]&&c<=b[2]+b[4]}).length>=2
+  }
+  for(const b of [...inventory,...views.filter(b=>b[5]>=.9),...(bodies?held:[])]){
+   if(!inZone(b)||covered(b))continue
+   if(!inside(b)||b[0]==='stick')return uncertain
+   items.push(b.slice(0,5))
+  }
+ }
+ const add=b=>{
+  if(!inside(b)||b[0]==='stick')return false
+  const duplicate=items.find(p=>matches(p,b))
+  if(duplicate)return duplicate[0]===b[0]
+  items.push(b.slice(0,5))
+  return true
+ }
+ if(!items.length){
+ for(const box of inventory.filter(inZone))if(!add(box))return uncertain
+ for(const f of scene.features.filter(f=>!bodies&&f[0]==='shell')){
+  const b=['shell',(f[2]-f[4]/2)/.375,(f[3]-f[5]/2)/.375,f[4]/.375,f[5]/.375]
+  if(!add(b))return uncertain
+ }
+ for(const b of [...held,...views.filter(inZone).sort((a,b)=>b[5]-a[5])]){
+  const existing=items.find(p=>matches(p,b))
+  if(existing){
+   if(existing[0]!==b[0]&&b[5]>=.85&&existing[0]!=='shell')existing[0]=b[0]
+   continue
+  }
+  if(b[5]<.85||!add(b))return uncertain
+ }
+ }
+ if(!items.length)return [[hands||d.foreground?'unknown':'empty']]
+ if(items.length>singleSubject.boxCapacity)return items.slice(0,32)
+ if(items.some(p=>p[0]==='stick'))return uncertain
+ // A component inside another outline is not a second loose part.
+ for(let i=0;i<items.length;i++)for(const b of items.slice(i+1)){
+  const a=items[i]
+  const dx=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1])
+  const dy=Math.min(a[2]+a[4],b[2]+b[4])-Math.max(a[2],b[2])
+  const parallel=complete.length>=2&&a[0]==='axle'&&b[0]==='axle'
+  if(!parallel&&dx>0&&dy>0&&dx*dy>.45*Math.min(a[3]*a[4],b[3]*b[4]))return uncertain
+ }
+ return items.sort((a,b)=>a[1]-b[1]||a[2]-b[2])
+}
+if(typeof module!=='undefined'&&module.exports)module.exports=singleSubject
+
+;(()=>{
+ const $=id=>document.getElementById(id)
+ const slots=['cameraPreview','cameraStart','cameraEnd'].map(id=>{
+  const node=$(id),mark=document.createComment(id);node.before(mark);return {node,mark}
+ })
+ function switchView(home){
+  $('workbench').hidden=!home;$('original').hidden=home
+  for(const {node,mark} of slots){
+   if(!home)mark.after(node)
+   else if(node.id==='cameraPreview')$('ambient').after(node)
+   else $('queueMode').before(node)
+  }
+  if(!home)$('cameraDetails').open=true
+  if(window.currentSnapshot)syncCamera()
+  window.scrollTo(0,0)
+ }
+ $('backHome').onclick=()=>switchView(true)
+ $('openConsole').onclick=()=>switchView(false)
+ switchView(true)
+ // Align the label to the bottom edge of the guide in both cover and fit views.
+ const preview=$('cameraPreview'),zone=singleSubject.zone
+ const guideOffset=zone.y+zone.h-preview.height/2
+ $('visionZone').style.setProperty('--zoneByWidth',100*guideOffset/preview.width+'cqw')
+ $('visionZone').style.setProperty('--zoneByHeight',100*guideOffset/preview.height+'cqh')
+ $('fitFrame').onclick=()=>{
+  const overview=$('watch').classList.toggle('overview')
+  $('fitFrame').textContent=overview?'铺满':'全景'
+ }
+ const ids=[1,2,3,4],names={...partNames,axle:'十字轴',m1:'摇杆组件',m2:'单轴正壳',m3:'双轴正壳',m4:'合拢壳体',m5:'长条壳体',m6:'背面组件',m7:'四键主体',m8:'完整手柄'}
+ const lamps=ids.map(i=>{
+  const label=document.createElement('span'),dot=document.createElement('i')
+  label.append(dot,String(i));$('signals').append(label);return dot
+ })
+ const cards=ids.map(i=>{
+  const el=document.createElement('div')
+  el.className='bin';el.dataset.bin=i
+  el.innerHTML='<div class="binTop"><strong>'+i+'</strong><span>—</span></div><div class="binModels"></div><div class="binName">待识别</div>'
+  $('bins').append(el)
+  const models=el.querySelector('.binModels')
+  models.setAttribute('aria-label',i+' 号格零件模型')
+  return {el,models,count:el.querySelector('span'),name:el.querySelector('.binName')}
+ })
+ const bg=$('ambient').getContext('2d')
+ let unsureSince=0,lastFrame=0,lastEvent='',previousStep,previousStatus,previousMode,previousPanel,previousPick=''
+ const handRecipes=[[],['base','cap'],['shell','axle'],['m2','axle'],['m3','shell'],['m4','wheel'],['m5','dial'],['m6','keys'],['m7','m1']]
+ let recipes=handRecipes
+ const choice=$('modelChoice')
+ choice.onchange=async()=>{
+  const modelId=choice.value
+  choice.disabled=true
+  try{
+   const response=await fetch('/api/model',{method:'POST',headers:{'Content-Type':'application/json','X-Matter':'1'},body:JSON.stringify({modelId,revision:window.currentSnapshot?.state.revision})})
+   if(!response.ok)log(await response.text(),'bad')
+  }finally{choice.disabled=false;refresh()}
+ }
+ const endStep=d=>d?.state.modelId==='plane'?16:9
+ async function queueCommand(action,params={}){
+  try{
+   const response=await fetch('/queue?'+new URLSearchParams({do:action,...params}),{method:'POST',headers:{'X-Matter':'1'}})
+   if(!response.ok)throw Error(await response.text())
+   render(await response.json())
+  }catch(e){log(e.message,'bad');refresh()}
+ }
+ $('queueMode').onclick=()=>queueCommand(window.currentSnapshot.state.queue.Phase==='load'?'assemble':'load')
+ $('undoEntry').onclick=()=>queueCommand('undo')
+ const restartDialog=$('restartDialog')
+ let restartAt
+ $('restartBins').onclick=()=>{
+  const d=window.currentSnapshot
+  restartAt={session:d.state.sessionId,epoch:d.epoch}
+  restartDialog.returnValue=''
+  restartDialog.showModal()
+ }
+ restartDialog.onclose=async()=>{
+  if(restartDialog.returnValue!=='restart')return
+  $('restartBins').disabled=true
+  try{await queueCommand('restart',restartAt)}
+  finally{$('restartBins').disabled=false}
+ }
+ function log(message,type='',at=''){
+  if(!message)return
+  const entry=document.createElement('li'),time=document.createElement('time')
+  time.textContent=at||new Date().toTimeString().slice(0,8)
+  entry.className=type;entry.append(time,message)
+  const list=$('events')
+  list.prepend(entry)
+  if(list.children.length>50)list.lastChild.remove()
+ }
+ function describe(parts){
+  const tally=new Map()
+  for(const k of parts)tally.set(k,(tally.get(k)||0)+1)
+  return [...tally].map(([k,n])=>(names[k]||k)+(n>1?' ×'+n:'')).join('、')
+ }
+ function drawModels(){
+  const d=window.currentSnapshot,q=d?.state.queue,models=d?.state.modelId==='plane'?window.planeModels:window.partModels
+  const items=q?.Items||[]
+  const needed=[]
+  if(q?.Phase==='pick'&&d.state.cue)needed.push(items[d.state.cue.index])
+  if(q?.Phase==='return')needed.push(items.at(-1))
+  const editable=q&&d.step>0&&d.step<endStep(d)&&d.status!=='waiting'&&['','camera'].includes(d.vision.Mode)
+  cards.forEach((c,i)=>{
+   const row=items.filter(p=>p.Box===i+1)
+   const key=JSON.stringify([!!models,q?.Phase,editable,row.map(p=>[items.indexOf(p),p.Kind,p.Taken,needed.includes(p)])])
+   if(key===c.key)return
+   c.key=key;c.models.replaceChildren()
+   c.models.style.setProperty('--cols',row.length<2?1:row.length<=4?2:Math.ceil(Math.sqrt(row.length)))
+   for(const item of row){
+    const kind=item.Kind,cell=document.createElement('div'),name=names[kind]||kind
+    cell.className='piece'+(item.Taken?' taken':'')+(needed.includes(item)?' needed':'')
+    cell.dataset.part=kind
+    if(models?.[kind]){
+     const img=new Image();img.alt=name;img.src=models[kind];cell.append(img)
+    }else cell.textContent=name
+    if(editable&&!(q.Phase==='return'&&item===items.at(-1))){
+     const index=items.indexOf(item),remove=document.createElement('button')
+     remove.type='button';remove.className='removePiece';remove.textContent='×'
+     remove.title='删除 '+item.Box+' 号框的'+name
+     remove.setAttribute('aria-label',remove.title)
+     remove.onclick=async event=>{
+      if(event.detail>1||remove.disabled)return
+      const state=window.currentSnapshot.state
+      const current=state.queue?.Items[index]
+      if(!current||current.Box!==item.Box||current.Kind!==kind)return
+      remove.disabled=true
+      await queueCommand('remove',{index,rev:state.revision,box:item.Box,kind})
+      remove.disabled=false
+     }
+     cell.append(remove)
+    }
+    c.models.append(cell)
+   }
+   c.count.textContent=row.length+' 件'
+   const taken=row.filter(p=>p.Taken).map(p=>p.Kind)
+   c.name.textContent=taken.length?describe(taken)+(taken.includes(q.Carry)?' · 继续使用':' · 已取出'):row.length?describe(row.map(p=>p.Kind)):'空框'
+  })
+ }
+ window.renderBinModels=drawModels
+ let detectedCount=0
+ window.singleCamera=(image,subjects,pen)=>{
+  lastFrame=performance.now()
+  $('cameraPreview').style.visibility='visible'
+  $('ambient').hidden=false
+  if($('watch').classList.contains('overview'))bg.drawImage(image,0,0,160,90)
+  const k=subjects[0][0]
+  detectedCount=subjects.filter(b=>names[b[0]]).length
+  const d=window.currentSnapshot,q=d?.state.queue
+  const pairing=q?.Phase==='pick'||q?.Phase==='join'
+  const confirmed=new Set((q?.Items||[]).filter(p=>p.Taken).map(p=>p.Kind))
+  if(k!=='demo'){
+   const z=singleSubject.zone
+   pen.save();pen.lineJoin='round';pen.lineCap='round'
+   pen.lineWidth=2;pen.strokeStyle='#f4fffcdb';pen.shadowColor='#133d36';pen.shadowBlur=3
+   pen.setLineDash([10,10]);pen.strokeRect(z.x,z.y,z.w,z.h);pen.setLineDash([])
+   pen.lineWidth=4;pen.strokeStyle='#e4fff7'
+   for(const a of [-1,1])for(const b of [-1,1]){
+    const cx=z.x+(a===1?z.w:0),cy=z.y+(b===1?z.h:0)
+    pen.beginPath();pen.moveTo(cx-28*a,cy);pen.lineTo(cx,cy);pen.lineTo(cx,cy-28*b);pen.stroke()
+   }
+   pen.restore()
+  }
+  if(k!=='unknown')unsureSince=0
+  else if(!unsureSince)unsureSince=performance.now()
+  for(const [k,x,y,w,h] of subjects){
+   if(!names[k]||!w||!h)continue
+   const passed=q?.Phase==='return'&&q.Items.at(-1)?.Kind===k||q?.Phase==='pick'&&q.Carry===k&&subjects.length===1
+   const checked=pairing&&confirmed.has(k)
+   const checking=q?.Phase==='join'&&subjects.length===1&&k===(q?.Plane?'a':'m')+d.step
+   const wrong=subjects.length>(pairing?2:singleSubject.boxCapacity)||!checking&&!checked&&d?.status==='incorrect'
+   const label=names[k]+(passed?' · 已完成':checked?' · 已核对':checking?' · 核对中':'')
+   pen.save();pen.strokeStyle=passed?'#4bff8d':wrong?'#ff5245':checked?'#56e0e5':'#ffc461';pen.lineWidth=4
+   pen.strokeRect(x-6,y-6,w+12,h+12)
+   const small=subjects.length>1
+   pen.font='bold '+(small?18:25)+'px Microsoft YaHei';pen.fillStyle=passed?'#09633a':wrong?'#a9251c':checked?'#075960':'#81500b'
+   const height=small?26:36
+   const top=Math.max(0,y-height-7),left=Math.max(0,Math.min(x-6,1260-pen.measureText(label).width))
+   pen.fillRect(left,top,pen.measureText(label).width+18,height);pen.fillStyle='white';pen.fillText(label,left+8,top+height*.75);pen.restore()
+  }
+  syncCamera()
+ }
+ function syncCamera(){
+  const note=$('camNote').textContent
+  const seen=lastFrame>0&&performance.now()-lastFrame<3500
+  $('watch').classList.toggle('live',seen)
+  if(window.currentSnapshot&&!window.currentSnapshot.vision.Mode){
+   const start=$('cameraStart'),d=window.currentSnapshot
+   start.disabled=d.step===endStep(d)
+   start.textContent=!d.state.queue&&d.state.showAssembly===false&&!$('workbench').hidden?'开始':'开启相机'
+   start.title=start.textContent==='开始'?'开启相机并开始分框':'开启相机'
+  }
+  const q=window.currentSnapshot?.state.queue
+  $('cameraStatus').textContent=seen?(note.includes('合成')?'样例画面':q?.Phase==='load'?'中央录入':q?.Phase==='pick'?'逐件取料':q?.Phase==='join'?'装配检测':'中央识别'):'实时画面'
+  $('queueGuide').hidden=!seen||!q
+  const batch=q?.Phase==='load'&&!q.Refill&&!q.Release
+  const unclear=unsureSince&&performance.now()-unsureSince>1100&&!q?.Release
+  $('queueGuide').textContent=q?.OverLimit?q.Message:
+   q?.Phase==='load'&&detectedCount>singleSubject.boxCapacity?'超过上限 · 检测到 '+detectedCount+' 件，请减至 '+singleSubject.boxCapacity+' 件以内':
+   q?.Phase==='pick'&&window.currentSnapshot.status==='incorrect'?q.Message:
+   q?.Phase==='pick'&&unclear?'请单独展示 '+window.currentSnapshot.state.cue?.label+'，避免遮挡':
+   unclear?(batch?'请把零件分开放在 5 号区域内，避免遮挡':q?.Phase==='join'?'手持或放在桌面，完整展示合件':'请将零件完整放入 5 号区域'):
+   batch&&detectedCount?'识别到 '+detectedCount+' 件 · 保持不动，一起入 '+q.Next+' 号框':q?.Message||''
+  $('hintCam').hidden=seen
+  if(!seen){
+   const done=window.currentSnapshot?.step===endStep(window.currentSnapshot)
+   $('hintTitle').textContent=done?'本轮组装完成':lastFrame?'画面已中断':'等待相机接入'
+   $('hintText').textContent=done?'重置后可开始新一轮':lastFrame?'正在等待新画面':note||'点击开始，在 5 号区域分批录入零件'
+   $('cameraPreview').style.visibility='hidden'
+   $('ambient').hidden=true
+
+  }
+ }
+ window.onCameraEnd=()=>{lastFrame=0;syncCamera()}
+ new MutationObserver(syncCamera).observe($('roiNote'),{childList:true})
+ new MutationObserver(syncCamera).observe($('camNote'),{childList:true})
+ setInterval(()=>{if(lastFrame&&performance.now()-lastFrame>3500)syncCamera()},800)
+ function record(d){
+  const {vision:v,status,panel:p}=d
+  const n=d.state.showAssembly===false?0:d.step
+  if(previousMode!==v.Mode){
+   if(v.Mode||previousMode)log(({camera:'相机已启动',replay:'样例回放已启动',live:'视觉日志已接入'})[v.Mode]||'自动输入已停止')
+   previousMode=v.Mode;previousPick=''
+  }
+  const id=[v.At,v.Last,v.Accepted].join('|')
+  if(v.Last&&lastEvent!==id)log(v.Last,/解除|通过|完成|两件已核对/.test(v.Last)?'ok':status==='incorrect'||/拿错|错误|暂停/.test(v.Last)?'bad':'',v.At)
+  if(n!==previousStep){
+   log(n===endStep(d)?'全部动作已完成':n?'第 '+n+' 步 · '+$('title').textContent:d.state.queue?.Phase==='load'?'开始分框':'等待开始',n===endStep(d)?'ok':'')
+   previousPick=''
+  }else if(previousStatus!==status&&(!v.Last||lastEvent===id)){
+   if(status==='incorrect')log(d.state.error?.message||'请放回拿错的部件','bad')
+   if(status==='waiting')log('识别已暂停','change')
+   if(status==='ready')log(n?'已恢复组装':'已恢复分框','ok')
+  }
+  const pick=v.Health?.match(/已拿对 .+|正在核对装配/)?.[0]
+  if(pick&&pick!==previousPick){log(pick,'ok');previousPick=pick}
+  if(status==='incorrect')previousPick=''
+  const panelFailure=p.Active&&/无法|超时|失败/.test(p.Message)
+  if(panelFailure&&!previousPanel)log(p.Message,'bad')
+  if(p.Confirmed||!p.Active)previousPanel=false
+  else if(panelFailure)previousPanel=true
+  previousStep=n;previousStatus=status;lastEvent=id
+ }
+ window.onSnapshot=d=>{
+  const plane=d.state.modelId==='plane',kit=window.planeKit
+  if(!choice.disabled)choice.value=plane?'plane':'19507D'
+  if(plane&&kit){
+   for(const [k,v] of Object.entries(kit.parts)){names[k]=v[0];partNames[k]=v[0]}
+   recipes=[[],...kit.steps.map((s,i)=>{
+    names['a'+(i+1)]=['前机身','对齐的机身','左翼机身','双翼机身','加长机身','弧头机身','前舱底板组件','完整舱底组件','前窗机身','双窗机身','带尾翼机身','尾翼居中组件','完整机尾组件','左翼尖组件','黄翼飞机'][i]
+    return i?['a'+i,s.kind]:[s.kind]
+   })]
+  }else recipes=handRecipes
+  window.currentSnapshot=d
+  const q=d.state.queue,active=!!q&&d.vision.Mode==='camera'
+  $('restartBins').hidden=!q||!['','camera'].includes(d.vision.Mode)||q.Phase==='load'&&!q.Items.length&&!q.Refill
+  $('queueMode').hidden=!active||!['load','pick'].includes(q.Phase)
+  if(q?.Phase==='load'&&d.step===1&&q.Items.length<(q.Plane?15:9)&&!q.Refill)$('queueMode').hidden=true
+  $('queueMode').disabled=!!(q?.Release||q?.OverLimit||d.status==='waiting')
+  $('queueMode').textContent=q?.Phase==='pick'?'补录零件':'开始组装'
+  $('undoEntry').hidden=!active||q.Phase!=='load'||!q.Items.length
+  $('undoEntry').textContent=q?.BatchSizes?.at(-1)>1?'撤销本批':'撤销'
+  for(const id of ['calibrate','handover','rescan'])$(id).hidden=active
+  if(active)$('roiNote').textContent=q.Phase==='load'?'5 号区域识别中，同批零件放入同一料格。':q.Message
+  drawModels()
+  const n=d.step,status=d.status,v=d.vision,p=d.panel
+  const wrong=status==='incorrect',note=$('camNote').textContent
+  $('result').dataset.status=status
+  $('decision').textContent=wrong?(v.Last?.includes('拿错')&&!v.Last.includes('解除')?v.Last:'拿错部件，请放回后重选'):status==='waiting'?'识别已暂停，保持当前灯光':n===endStep(d)?'组装完成，请检查两面':!n?'等待开始':v.Mode==='camera'&&note.includes('仅预览')?'请先完成五区标定':v.Mode==='camera'&&/已拿对|正在核对/.test(v.Health)?v.Health.split(' · ').at(-1):$('title').textContent
+  $('how').textContent=$('visionError').textContent||(!n||n===endStep(d)||status==='waiting'?$('subtitle').textContent:[d.state.hint,window.stepGuidance?.[n-1]].filter(Boolean).join('。'))
+  if(d.state.showAssembly===false&&!active){
+   $('decision').textContent=q?'分框已暂停':'等待开始'
+   $('how').textContent=q?'开启相机后继续分框。':'点击「开始」打开相机。分框后，按照亮灯顺序逐件放入 5 号区。'
+  }
+  if(active&&status!=='waiting'){
+   $('decision').textContent=q.Message
+   $('how').textContent=q.OverLimit?'本次超量未入库。移走多余零件，剩余零件停稳约 1 秒后重新识别。':
+    q.Phase==='pick'?(d.state.cue?.mode==='single'?'先把亮灯框内高亮的零件单独放入 5 号区，停稳后等提示切换。':
+      (q.Carry?'上一步已通过，合件可以留在手里或桌上。':'第一件已记录，无需再次展示。')+'将高亮零件放入 5 号区，核对后按动画拼装。'):
+    q.Phase==='load'?(q.Refill?'请单独展示所需的补录件。':n>1?'补录后移出零件，点击「开始组装」继续本步。':'已录入 '+q.Items.length+' 件。每框最多 '+singleSubject.boxCapacity+' 件，整批移出后换格。'+(plane?15:9)+' 件分好并清空 5 号区域后自动开始组装。'):q.Phase==='return'?
+    '摇杆留到最后一步用。放回后，按亮灯顺序逐件取料。':
+    (window.stepGuidance?.[n-1]||'')+(n===4?' 侧放露出两半壳的接缝。':'')+' 手持或平放在 5 号区域，露出装配特征约 1 秒。绿框表示完成。'
+  }
+  if(plane&&n===endStep(d))$('decision').textContent='黄翼飞机完成 · 请核对翼尖对称和尾翼朝向'
+  if(plane&&active&&status!=='waiting'){
+   if(q.Phase==='load'&&!q.OverLimit)$('how').textContent+=' 用深色垫，蓝斜面横放、蓝光面板竖放。'
+   if(q.Phase==='join'||q.Phase==='pick'&&n===1)$('how').textContent=(d.state.guide||'')+' 在 5 号区域露出拼装面，机头朝自己，稳定约一秒。'
+  }
+  $('connections').textContent=({camera:'相机',replay:'样例回放',live:'视觉日志'})[v.Mode]||'手动'
+  $('connections').textContent+=' · '+(d.clients.length?d.clients.filter(c=>c.Revision===d.state.revision).length+'/'+d.clients.length+' 端已同步':'显示端未连接')
+  const failed=p.Active&&!p.Confirmed&&/无法|超时|失败/.test(p.Message)
+  $('panelState').classList.toggle('alert',failed)
+  $('panelState').textContent=p.Active?(p.Confirmed?'灯板已确认':failed?'灯板未连接':'等待回读'):d.lamps?'模拟灯板':'灯板未启用'
+  $('panelState').title=p.Message||''
+  lamps.forEach((e,i)=>{
+   const rgb=d.target[i+1];e.style.background='rgb('+rgb.join(',')+')';e.title='灯位 '+(i+1)+' · RGB '+rgb.join(', ')
+   cards[i].el.classList.toggle('active',!wrong&&rgb[0]>0&&rgb[1]>0)
+   cards[i].el.classList.toggle('wrong',wrong)
+  })
+  record(d);syncCamera();window.syncAssembly?.(d)
+ }
+ new MutationObserver(()=>{if($('online').textContent.includes('连接异常')){$('connections').textContent='服务器断开';$('panelState').textContent='回读未知';$('decision').textContent='连接异常，请检查服务窗口'}}).observe($('online'),{childList:true})
+ syncCamera()
+})()
+</script><script defer src="/assembly.js"></script><script defer src="/plane.js"></script></html>

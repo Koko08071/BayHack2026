@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+.env*
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.local
+local.properties
+live-local.xml

@@ -1,0 +1,20 @@
+.st-map {
+  margin: 0;
+  width: 100%;
+}
+
+.st-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  overflow: visible;
+}
+
+.st-map__cap {
+  margin: 8px 2px 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(244, 244, 246, 0.34);
+  letter-spacing: 0.02em;
+}

@@ -1,0 +1,318 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>松果 · 实时组装台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9eeec;color:#183432;font:14px "Microsoft Yahei",system-ui,sans-serif;--teal:#096d60;--dim:#59736e;--edge:#dce6e2}
+main{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,2.35fr) minmax(185px,1fr);grid-template-areas:"camera model" "feedback inventory";gap:14px;height:100dvh;padding:16px;min-height:560px}
+section{border:1px solid #d5e0db;border-radius:16px;background:white;overflow:hidden;min-width:0;display:flex;flex-direction:column;box-shadow:0 2px 4px #203c3504}
+header,footer,.row,button,#chips,#tray,.hint{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between;gap:10px}
+header{min-height:56px;padding:10px 20px;border-bottom:1px solid var(--edge)}
+h2,h3,p{margin:0}h2{display:flex;align-items:center;gap:9px;font-size:16px;letter-spacing:.3px;white-space:nowrap}h2 svg{width:20px;height:20px;stroke:var(--teal);stroke-width:1.8;fill:none;stroke-linejoin:round;stroke-linecap:round}
+button{justify-content:center;border:1px solid var(--edge);border-radius:9px;padding:8px 13px;font:600 13px inherit;font-family:inherit;cursor:pointer;gap:6px;color:#21463f;background:#fff;white-space:nowrap}button:hover{background:#eff6f3}button:disabled{opacity:.4;cursor:default}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button.primary:hover{background:#07574e}
+small,.minor{color:var(--dim);font-size:12px}b{font-weight:600}.mono{font-variant-numeric:tabular-nums}
+#camera{grid-area:camera;background:#101e20;border-color:#192f30;color:white}
+#camera header{border:0;background:#172b2d}#camera svg{stroke:#92dfca}#camera small{color:#bdcecc}
+#capture{border:0;background:#b5f2d9;color:#114f42}#capture.running{background:#314445;color:#fff}
+#screen{position:relative;flex:1;min-height:0;background:#101c1e;display:grid;place-content:center}
+#photo,#overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#overlay{pointer-events:none}
+#badge{position:absolute;top:13px;left:16px;background:#102124da;border:1px solid #ffffff26;border-radius:7px;padding:6px 10px;color:#ecf5f2;font-size:12px}
+#badge:before{content:"";display:inline-block;border-radius:50%;background:#b1c1bd;width:7px;height:7px;margin:0 7px 1px 0}#badge.live:before{background:#55e2a6}
+#empty{text-align:center;position:relative;line-height:2;color:#c9d9d6;font-size:15px;padding:18px}#empty b{display:block;font-size:18px;color:#fff}
+#stage{grid-area:model}#stage header span{font-size:13px;font-weight:600;color:var(--teal)}
+#view{position:relative;flex:1;min-height:0;cursor:grab;touch-action:none;background:radial-gradient(ellipse at 50% 42%,#fff 0%,#f3f7f5 87%)}#view canvas{position:absolute;inset:0;display:block}#view:active{cursor:grabbing}
+#chips{position:absolute;top:14px;left:15px;gap:8px;pointer-events:none;font-weight:600;color:#42665e;font-size:13px}#chips span{background:#fff;border-radius:7px;padding:6px 10px;border:1px solid #d4e1db}#chips span:last-child{background:#e2f6eb;border-color:#c8ecda;color:#066255}
+#reset{position:absolute;bottom:12px;right:13px;font-size:12px;background:#ffffffda}
+footer{padding:12px 16px;border-top:1px solid var(--edge)}#seek{min-width:22px;flex:1;accent-color:var(--teal);cursor:pointer}#play{font-size:13px;padding-inline:11px;min-width:62px}
+#feedback{grid-area:feedback}#feedback strong{font-size:12px;font-weight:500;color:#546f68}#response{flex:1;padding:12px 21px;display:flex;flex-direction:column;justify-content:center;gap:9px;overflow:auto}
+#verdict{font-size:clamp(17px,1.6vw,25px);font-weight:700;line-height:1.4}#detail{color:#425f5a;line-height:1.65;font-size:clamp(13px,1.07vw,16px)}
+#feedback[data-kind=wrong]{border-color:#ef9994}#feedback[data-kind=wrong] #response{background:#fff0ec}#feedback[data-kind=wrong] #verdict,#feedback[data-kind=wrong] strong{color:#be2922}#feedback[data-kind=correct] #response{background:#ebfaf1}#feedback[data-kind=correct] #verdict{color:var(--teal)}
+#inventory{grid-area:inventory;container-type:inline-size}
+#tray{padding:12px 14px;gap:7px;flex:1;min-height:0;align-items:center;justify-content:flex-start}
+.item{display:grid;grid-template-rows:minmax(0,1fr) 23px;gap:5px;min-width:0;max-width:148px;flex:1;height:min(100%,154px);text-align:center}
+.item.numbered{flex:1.32}
+.frame{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 1px;background:#f4f7f5;border:2px solid #e8eeeb;border-radius:10px}
+.frame img{object-fit:contain;min-height:0;width:100%;flex:1}
+.frame span{font-size:clamp(11px,2cqw,14px);white-space:nowrap}
+.index{justify-self:center;display:grid;place-items:center;color:#294b47;font:bold 15px/1 system-ui;background:#ebefed;border-radius:6px;min-width:26px}
+.current .frame{background:#fff3cb;border-color:#e8a118;color:#764800}
+.current .index{background:#ffdf8a;color:#6c4200}
+.item.wrong .frame{background:#ffe5e1;border-color:#de3732;color:#ae201b}
+.item.wrong .index{background:#de3732;color:white}
+.item.vacant .frame{border-style:dashed;color:#9ba9a6;background:#fbfcfc;justify-content:center}
+@container(max-width:525px){#tray{gap:3px;padding:8px}.item{gap:4px;grid-template-rows:minmax(0,1fr) 21px}.frame{border-radius:7px;padding:6px 0}.frame span{font-size:11px}.index{font-size:14px;min-width:23px}}
+@container(max-width:405px){#tray{overflow-x:auto;align-items:center;justify-content:flex-start}.item{min-width:49px}.item.numbered{min-width:64px}}
+@media(max-width:1080px){main{padding:9px;gap:9px}header{padding:8px 12px;min-height:46px}footer{padding:9px;gap:6px}button{padding:7px 10px}#tray{padding:7px;gap:3px}.item span{font-size:11px}#chips{top:8px;left:8px;font-size:12px}#response{padding:10px 14px}#meta{display:none}}
+@media(max-width:820px){main{grid-template-rows:minmax(0,1.95fr) minmax(172px,1fr)}header h2{font-size:14px}header{gap:5px}#camera small{display:none}#stage header span{font-size:11px}#chips span{padding:4px 5px}}
+@media(max-width:620px){main{height:auto;grid-template-columns:1fr;grid-template-rows:55vw auto 77vw 209px;grid-template-areas:"camera" "feedback" "model" "inventory"}#response{min-height:115px}#feedback header{min-height:36px}}
+</style></head>
+<body><main>
+<section id="camera"><header><h2><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg>视频监控</h2><div class="row"><small id="meta" class="mono">MaixCAM2</small><button id="capture" disabled>开启监控</button></div></header>
+<div id="screen"><img id="photo" alt="" hidden><canvas id="overlay" width="1280" height="720"></canvas><div id="empty"><b>松果 MaixCAM2</b>开启监控后显示实时画面</div><span id="badge">待机</span></div></section>
+<section id="stage"><header><h2><svg viewBox="0 0 24 24"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg><b id="title">本次组装</b></h2><span class="mono" id="counter"></span></header>
+<div id="view"><div id="chips"><span id="a"></span>＋<span id="b"></span></div><button id="reset" title="拖动旋转，滚轮缩放">视角复位</button></div>
+<footer><button id="play">暂停</button><input id="seek" type="range" min="0" max="4000" value="0" aria-label="动画进度"><button id="prev">上一步</button><button id="next" class="primary">下一步</button></footer></section>
+<section id="feedback" aria-live="polite"><header><h2><svg viewBox="0 0 24 24"><path d="M12 2v4M5 6h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3zM8 11v2M16 11v2M10 16h4"/></svg>AI 反馈</h2><strong id="state"></strong></header><div id="response"><h3 id="verdict"></h3><p id="detail"></p></div></section>
+<section id="inventory"><header><h2><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>组装部件</h2><small id="qty"></small></header><div id="tray"></div></section>
+</main><script>/*THREE_LIB*/</script><script>
+/*STAGE*/
+/*COMPLETION*/
+const cfg=doc.extras,motion=doc.animations[0]
+const tracks=motion.channels.map(ch=>{let s=motion.samplers[ch.sampler],a=doc.accessors[s.output],v=doc.bufferViews[a.bufferView];return new Float32Array(raw.buffer,28+len+v.byteOffset,v.byteLength/4)})
+const parts={base:'摇杆座',cap:'摇杆帽',shell:'粉色外壳',wheel:'长条组件',keys:'四键组件',stick:'摇杆组件',axle:'十字轴',dial:'偏心旋钮'}
+const stock=[[3],[7],[8],[0],[1],[2],[5],[4,6]],sku=['shell','axle','axle','shell','wheel','dial','keys','stick'],names=['正壳','轴 1','轴 2','背壳','长条','旋钮','四键','摇杆']
+const plans=[
+ [[4],[6],28,'摇杆座','摇杆帽','base cap','将橙色帽底孔对准绿色底座的中心短柱，轻压到位。'],
+ [[3],[7],6,'正壳','十字轴 1','shell axle','把粉色壳内侧朝上，第一根橙轴插在腰部的十字孔里。'],
+ [[3,7],[8],8,'带轴正壳','十字轴 2','shell axle','把第二根轴插入腰部另一个孔。两轴平行，两端中心孔留空。'],
+ [[3,7,8],[0],12,'正壳组件','背壳','shell','对齐背壳的两个轴孔，先按腰部，再压两端。'],
+ [[3,7,8,0],[1],16,'壳体','长条组件','wheel','长条沿手柄长边横放，压入背面左槽。'],
+ [[3,7,8,0,1],[2],20,'壳体','偏心旋钮','dial','取带偏心小凸点的圆盘，装入背面右槽。'],
+ [[3,7,8,0,1,2],[5],24,'翻面后的壳体','四键组件','keys','沿长轴上下翻面。四键装在左槽，与长条背靠背。'],
+ [[3,7,8,0,1,2,5],[4,6],28,'手柄主体','摇杆组件','stick','将装好的平顶摇杆放入右槽。按绿色边缘，让底座落平。']
+]
+let step=0,progress=0,playing=true,yaw=.22,el=.69,zoom=1,prev=0,live=false,online=false,token='',seq=-1,rev='',last=null,message='',finished=false,session='',busy=false
+let cue=null
+const model=render.domElement,thumbs=[],pairs=[],joined=[]
+const gate=new ProgressGate(),scan=document.createElement('canvas')
+scan.width=480;scan.height=270
+const reader=scan.getContext('2d',{willReadFrequently:true})
+const outputs=['摇杆组件','带轴正壳','正壳组件','壳体','带长条壳体','背面组件','手柄主体','完整手柄']
+let selection='',completedAt=-Infinity,seenSeq=-1,checking=false,resumeFirst=true
+function saveProgress(){
+ if(!session)return
+ try{sessionStorage.setItem('maix-progress',JSON.stringify({session,step,finished}))}catch{}
+}
+function restoreProgress(){
+ let saved
+ try{saved=JSON.parse(sessionStorage.getItem('maix-progress'))}catch{}
+ if(!saved||saved.session!==session||!Number.isInteger(saved.step)||!plans[saved.step])return
+ pick(saved.step)
+ if(saved.finished&&step===7)completeStep()
+}
+function setPose(ids,t){
+ nodes.forEach((g,i)=>{g.visible=ids.includes(i);if(g.visible){g.position.fromArray(tracks[i*2],t*90).multiplyScalar(1000);g.quaternion.fromArray(tracks[i*2+1],t*120)}})
+}
+function renderAt(focus,span,ang,e,ar){
+ cam.left=-span*ar/2;cam.right=-cam.left;cam.top=span/2;cam.bottom=-cam.top;cam.updateProjectionMatrix()
+ cam.position.set(235*Math.cos(e)*Math.sin(ang),235*Math.sin(e),235*Math.cos(e)*Math.cos(ang)).add(focus);cam.up.set(-Math.sin(e)*Math.sin(ang),Math.cos(e),-Math.sin(e)*Math.cos(ang));cam.lookAt(focus);render.render(scene,cam)
+}
+function icons(){
+ render.setPixelRatio(1);render.setSize(184,144,false);render.shadowMap.enabled=false
+ const cache=new Map()
+ function thumbnail(ids,t){
+  const key=ids.join(',')+(ids.includes(3)&&t>=24?'/front':'')
+  if(cache.has(key))return cache.get(key)
+  setPose(ids,t)
+  const bounds=new T.Box3();ids.forEach(j=>bounds.expandByObject(nodes[j]))
+  const shell=ids.includes(0)||ids.includes(3),axis=ids.length===1&&ids[0]>=7
+  renderAt(bounds.getCenter(vec()),shell?65:axis?23:30,.27,axis ? .48 : .94,184/144)
+  const url=model.toDataURL()
+  cache.set(key,url);return url
+ }
+ stock.forEach((ids,i)=>thumbs.push(thumbnail(ids,[8,8,8,12,16,20,24,28][i])))
+ plans.forEach(([body,add,t])=>{
+  pairs.push([thumbnail(body,t),thumbnail(add,t)])
+  joined.push(thumbnail([...body,...add],t))
+ })
+ render.shadowMap.enabled=true;render.setPixelRatio(Math.min(devicePixelRatio,1.5))
+}
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function draw(){
+ const [body,add,t]=plans[step],w=view.clientWidth,h=view.clientHeight
+ if(!w||!h)return
+ $('seek').value=progress*1000
+ if(cue?.mode==='single'||cue?.mode==='store'){
+  const solo=cue.mode==='store'?[4,6]:cue.side===0?body:add
+  setPose(solo,cue.mode==='store'?28:t)
+  const bounds=new T.Box3()
+  for(const j of solo)bounds.expandByObject(nodes[j])
+  const span=bounds.getSize(vec()).length()*1.16*Math.max(1,h/w)/zoom
+  renderAt(bounds.getCenter(vec()),span,yaw+.55*Math.sin(progress*Math.PI/2),el,w/h)
+  return
+ }
+ setPose([...body,...add],t)
+ const u=progress/4, lift=1-ease((u-.37)/.4),dx=1-ease((u-.14)/.34)
+ const center=step===0?vec(16.5,11,0):vec(0,0,0)
+ if(step===6&&u<.34){
+  const turn=new T.Quaternion().setFromAxisAngle(vec(1,0,0),Math.PI*(1-ease(u/.34)))
+  body.forEach(i=>{nodes[i].position.applyQuaternion(turn);nodes[i].quaternion.premultiply(turn)})
+ }
+ const dir=step===4||step===6?-1:1
+ const height=[18,22,22,29,24,24,27,24][step]
+ // The second pickup moves into the first, even when the bin order
+ // reverses the GLB recipe. Both poses end at the original fitted transform.
+ const reversed=cue?.mode==='assembly'&&cue.side===0
+ const offset=vec(dir*[14,10,10,0,12,12,12,12][step]*dx,height*lift,0)
+ if(reversed)offset.negate()
+ for(const i of reversed?body:add)nodes[i].position.add(offset)
+ const mid=step===0?vec(6*dx,10*lift,0):vec(0,step===3?13*lift:9*lift,0)
+ if(reversed)mid.negate()
+ center.add(mid);center.y+=step===0?2:4
+ const span=Math.max((step===0?58:110)*h/w,step===0?55:step===3?98:92)/zoom
+ renderAt(center,span,yaw,el,w/h)
+}
+function fit(){render.setSize(view.clientWidth,view.clientHeight);draw()}
+function info(){
+ let plan=plans[step]
+ $('counter').textContent=finished?'已完成':('步骤 '+['1','2a','2b','3','4','5','6','7'][step]+' / 7')
+ $('title').textContent=finished?'组装完成':cfg.steps[[0,1,1,2,3,4,5,6][step]]
+ $('a').textContent=plan[3];$('b').textContent=plan[4]
+ $('prev').disabled=step===0;$('next').textContent=finished?'重新开始':step===7?'完成':'下一步'
+ $('play').textContent=playing?'暂停':'播放'
+ $('play').disabled=$('seek').disabled=finished
+}
+function pick(i){
+ step=i;finished=false;progress=0;message='';yaw=.22;el=step===3?.52:.71;zoom=1
+ completedAt=-Infinity;gate.reset();checking=false
+ renderTray();info();present(last);draw();saveProgress()
+}
+function renderTray(){
+ const i=step
+ const tray=$('tray'),plan=plans[i]
+ tray.replaceChildren()
+ function slot(name,src,label,active=false){
+  const n=tray.children.length+1,cell=document.createElement('div')
+  cell.className='item'+(active?' current':'')+(n<=4?' numbered':'')+(!src?' vacant':'')
+  cell.title=name
+  const content=src?'<img alt="'+name+'" src="'+src+'"><span>'+label+'</span>':'<span aria-label="空位">—</span>'
+  cell.innerHTML='<div class="frame">'+content+'</div>'+(n<=4?'<b class="index">'+n+'</b>':'')
+  tray.append(cell)
+ }
+ const first=['摇杆座','正壳','带轴壳','正壳组','壳体','壳体','壳体','主体']
+ const second=['摇杆帽','十字轴','十字轴','背壳','长条','旋钮','四键','摇杆']
+ if(finished)slot('完整手柄',joined[7],'完整手柄')
+ else{
+  if(i===1)slot('摇杆组件',joined[0],'摇杆')
+  slot(plan[3],i>=2?joined[i-1]:pairs[i][0],first[i],true)
+  if(i>=2&&i<7)slot('摇杆组件',joined[0],'摇杆')
+  slot(plan[4],i===7?joined[0]:pairs[i][1],second[i],true)
+  for(let j=i===0?0:i+1;j<7;j++)slot(names[j],thumbs[j],names[j])
+ }
+ while(tray.children.length<4)slot('空位',null,'')
+ selection=[...tray.querySelectorAll('.current .index')].map(n=>n.textContent).join('、')
+ $('qty').textContent=finished?'1 号 · 完整手柄':'本步选 '+selection+' 号  ·  剩余 '+(7-i)+' 件'
+ tray.scrollLeft=0
+}
+function completeStep(){
+ const done=step
+ last=null
+ if(done<7){pick(done+1);gate.reset(done)}
+ else{
+  finished=true;playing=false;checking=false;progress=4
+  renderTray();draw();info()
+ }
+ completedAt=performance.now()
+ present(null);saveProgress()
+}
+function tick(now){
+ if(playing&&now-prev>=32){progress=(progress+Math.min(140,now-prev)/1000)%4;prev=now;draw()}
+ if(!playing)prev=now
+ requestAnimationFrame(tick)
+}
+$('prev').onclick=()=>{resumeFirst=false;pick(finished?7:Math.max(0,step-1))}
+$('next').onclick=()=>{if(finished){playing=true;resumeFirst=false;pick(0)}else completeStep()}
+$('play').onclick=()=>{playing=!playing;finished=false;info();present(last)}
+$('seek').oninput=e=>{playing=false;finished=false;progress=+e.target.value/1000;info();draw()}
+$('reset').onclick=()=>{yaw=.22;el=step===3?.52:.71;zoom=1;draw()}
+let drag=null
+model.onwheel=e=>{e.preventDefault();zoom=Math.max(.5,Math.min(3,zoom*Math.exp(-.001*e.deltaY)));draw()}
+model.ondblclick=$('reset').onclick
+model.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,el];model.setPointerCapture(e.pointerId)}
+model.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.009;el=drag[3]+(e.clientY-drag[1])*.009;draw()}}
+model.onpointerup=model.onpointercancel=()=>drag=null
+const pen=$('overlay').getContext('2d')
+// The detector votes over several frames. A hand may already cover the shell
+// in the newer preview, so check the reported region before raising an alert.
+let preview=null
+const sample=document.createElement('canvas')
+sample.width=40;sample.height=24
+const probe=sample.getContext('2d',{willReadFrequently:true})
+function pinkVisible(frame,[,x,y,w,h]){
+ probe.clearRect(0,0,40,24)
+ probe.drawImage(frame,x*frame.width/1280,y*frame.height/720,w*frame.width/1280,h*frame.height/720,0,0,40,24)
+ const pixels=probe.getImageData(0,0,40,24).data
+ let count=0
+ for(let i=0;i<pixels.length;i+=4){
+  const r=pixels[i],g=pixels[i+1],b=pixels[i+2]
+  if(r>65&&r-g>42&&b-g>13&&r>b-15)count++
+ }
+ return count>=96
+}
+function observeAssembly(d){
+ if(!live||finished||!preview||seq===seenSeq)return
+ if(!d?.ready){checking=false;gate.reset();return present(d)}
+ seenSeq=seq
+ reader.drawImage(preview,0,0,480,270)
+ const sceneNow=inspectKit(reader.getImageData(0,0,480,270).data)
+ const now=performance.now()
+ const report=heldReport(step,sceneNow,d)
+ const wrong=present(report)
+ const confirmed=gate.observe(step,sceneNow,d.hands>0,wrong,now,resumeFirst)
+ checking=gate.frames>0
+ if(confirmed)completeStep()
+ else if(checking)present(report)
+}
+function present(d,frame=preview){
+ last=d;let plan=plans[step],accept=plan[5].split(' '),held=[...new Set(d?.held||[])].filter(k=>parts[k])
+ const shell=d?.boxes?.find(b=>b[0]==='shell')
+ if(shell&&frame&&!pinkVisible(frame,shell))held=held.filter(k=>k!=='shell')
+ const target=step===0?'摇杆座和摇杆帽':step===1?'正壳和十字轴 1':plan[4]
+ let wrong=held.find(k=>!accept.includes(k)&&!(k==='shell'&&(step>=4||held.length>1)))
+ let ok=held.filter(k=>accept.includes(k))
+ let kind='',state=live?'持续检测中':'待机',title='请取'+target,detail=plan[6]
+ if(finished){kind='correct';title='完整手柄已放入 1 号位';state='组装完成';detail='正面左四键、右摇杆，背面左长条、右旋钮。请检查侧缝和按键是否牢固。'}
+ else if(d?.error){title='识别暂不可用';state='请检查连接';detail=d.error}
+ else if(wrong){kind='wrong';title='拿错了，手中是'+parts[wrong];state='请更换部件';detail='请放回'+parts[wrong]+'，改拿'+target+'。'+plan[6]}
+ else if(checking&&live){state='正在核对';title='请保持不动，露出装好的部位';detail=cfg.checks[[0,1,1,2,3,4,5,6][step]]}
+ else if(step===1&&d?.previous&&!ok.length){kind='correct';state='已进入 2a';title='摇杆已装好，请先放在一旁';detail='接下来选 2 号正壳和 3 号十字轴。'+plan[6]}
+ else if(step>0&&performance.now()-completedAt<3800){kind='correct';state='本步已完成';title=outputs[step-1]+'已放入 1 号位';detail='接下来选 '+selection+' 号，'+plan[3]+'和'+plan[4]+'。'+plan[6]}
+ else if(ok.length){kind='correct';state='已识别';title='拿取正确 · '+ok.map(k=>parts[k]).join('、');detail=step===0&&ok.length===1?'再拿'+(ok[0]==='base'?'摇杆帽':'摇杆座')+'。'+plan[6]:plan[6]}
+ else if(live&&!d?.ready){state='准备中';title='正在准备手部识别'}
+ else if(d?.hands){state='等待辨认';title='请把'+target+'的特征面朝向镜头';detail='握住边缘，露出零件正面，稍停片刻。'+plan[6]}
+ else if(!live){state='监控未开启'}
+ if(message&&kind!=='wrong'&&!finished)detail=message
+ $('feedback').dataset.kind=kind;$('verdict').textContent=title;$('detail').textContent=detail;$('state').textContent=state
+ document.querySelectorAll('#tray .numbered').forEach(e=>e.classList.toggle('wrong',kind==='wrong'))
+ pen.clearRect(0,0,1280,720)
+ for(let b of d?.boxes||[]){
+  if(!held.includes(b[0]))continue
+  let [id,x,y,w,h]=b;const color=id===wrong?'#fe5347':'#1ee8ac'
+  pen.lineWidth=4;pen.strokeStyle=color;pen.strokeRect(x,y,w,h)
+  pen.font='bold 21px Microsoft YaHei';let label=parts[id],size=pen.measureText(label).width+20
+  pen.fillStyle=color;pen.fillRect(x,Math.max(0,y-33),size,33);pen.fillStyle='#102323';pen.fillText(label,x+10,Math.max(0,y-33)+24)
+ }
+ return Boolean(wrong)
+}
+function blank(text){gate.reset();checking=false;preview=null;$('photo').hidden=true;$('empty').hidden=false;$('empty').textContent=text;$('badge').classList.remove('live');$('badge').textContent=live?'等待画面':'待机';present(null)}
+$('capture').onclick=async()=>{
+ if(busy)return
+ busy=true;$('capture').disabled=true
+ try{let res=await fetch('/api/'+(live?'stop':'start'),{method:'POST',headers:{'X-Session':token}});if(!res.ok)throw Error('connection')}
+ catch{blank('操作失败，请检查组装台服务')}
+ finally{busy=false;$('capture').disabled=false}
+}
+async function poll(){
+ try{
+  const s=await (await fetch('/api/state',{cache:'no-store',signal:AbortSignal.timeout(2600)})).json()
+  online=true;token=s.token;$('capture').disabled=busy;$('capture').textContent=s.running?'停止监控':'开启监控';$('capture').classList.toggle('running',s.running)
+  $('meta').textContent='MaixCAM2'+(s.running&&s.seq?'  ·  '+s.fps+' 帧/秒':'')
+  if(s.session!==session){session=s.session;seq=-1;seenSeq=-1;gate.reset();checking=false;rev='';message='';last=null;restoreProgress()}
+  live=s.running
+  if(!live){message='';blank(s.message.includes('未连接')?s.message:'点击「开启监控」查看相机画面')}
+  else if(s.age>2||!s.seq){blank(s.seq?'画面中断，正在重连':'正在连接松果相机')}
+  else{
+   if(seq!==s.seq){
+    const frame=new Image();frame.src='/frame.jpg?t='+s.seq;await frame.decode()
+    preview=frame;$('photo').src=frame.src;$('photo').hidden=false;$('empty').hidden=true;seq=s.seq
+    $('badge').classList.add('live');$('badge').textContent='实时'
+   }
+   if(s.feedback&&JSON.stringify(s.feedback)!==rev){rev=JSON.stringify(s.feedback);pick([0,1,3,4,5,6,7][s.feedback.step-1]);message=s.feedback.message}
+   observeAssembly(s.vision||null)
+  }
+ }catch(e){live=false;online=false;$('capture').disabled=true;blank('本机服务未连接，请重新启动组装台')}
+ setTimeout(poll,live?90:600)
+}
+icons();fit();pick(0);new ResizeObserver(fit).observe(view);requestAnimationFrame(tick)
+if(location.protocol==='http:')poll()
+else{blank('离线演示 · 请从「启动组装台」接入相机');$('capture').hidden=true}
+</script></body></html>

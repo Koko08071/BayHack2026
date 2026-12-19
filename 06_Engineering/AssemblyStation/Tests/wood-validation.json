@@ -1,0 +1,101 @@
+{
+  "shell": {
+    "frames": 36,
+    "labels": {
+      "shell": 36
+    },
+    "passed": 0
+  },
+  "wheel": {
+    "frames": 36,
+    "labels": {
+      "wheel": 36
+    },
+    "passed": 0
+  },
+  "dial": {
+    "frames": 36,
+    "labels": {
+      "dial": 36
+    },
+    "passed": 0
+  },
+  "base": {
+    "frames": 36,
+    "labels": {
+      "base": 36
+    },
+    "passed": 0
+  },
+  "keys": {
+    "frames": 36,
+    "labels": {
+      "keys": 36
+    },
+    "passed": 0
+  },
+  "cap": {
+    "frames": 36,
+    "labels": {
+      "cap": 36
+    },
+    "passed": 0
+  },
+  "axle": {
+    "frames": 36,
+    "labels": {
+      "axle": 36
+    },
+    "passed": 0
+  },
+  "top": {
+    "frames": 36,
+    "labels": {
+      "stick": 36
+    },
+    "passed": 36
+  },
+  "side": {
+    "frames": 36,
+    "labels": {
+      "stick": 36
+    },
+    "passed": 36
+  },
+  "under": {
+    "frames": 36,
+    "labels": {
+      "stick": 36
+    },
+    "passed": 36
+  },
+  "empty": {
+    "frames": 36,
+    "labels": {
+      "-": 36
+    },
+    "passed": 0
+  },
+  "separate": {
+    "frames": 36,
+    "labels": {
+      "base,cap": 36
+    },
+    "passed": 0
+  },
+  "side_keys": {
+    "frames": 36,
+    "labels": {
+      "keys": 36
+    },
+    "passed": 0
+  },
+  "side_dial": {
+    "frames": 36,
+    "labels": {
+      "dial": 35,
+      "-": 1
+    },
+    "passed": 0
+  }
+}

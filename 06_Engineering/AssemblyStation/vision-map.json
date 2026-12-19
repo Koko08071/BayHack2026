@@ -1,0 +1,21 @@
+{
+  "stepField": "step",
+  "eventField": "result",
+  "sequenceField": "seq",
+  "events": {
+    "correct": "next",
+    "next": "next",
+    "incorrect": "incorrect",
+    "corrected": "corrected",
+    "waiting": "waiting",
+    "resume": "resume",
+    "拼搭正确": "next",
+    "下一步": "next",
+    "模拟拼错": "incorrect",
+    "纠正并继续": "corrected",
+    "模拟遮挡": "waiting",
+    "恢复识别": "resume",
+    "scan": "scan",
+    "clear": "clear"
+  }
+}

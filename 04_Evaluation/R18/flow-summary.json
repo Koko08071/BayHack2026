@@ -1,0 +1,227 @@
+{
+  "GLB-shell": {
+    "n": 223,
+    "before": 157,
+    "beforePass": 0,
+    "beforeWrong": 56,
+    "after": 157,
+    "afterPass": 0,
+    "afterWrong": 56
+  },
+  "GLB-intake": {
+    "n": 926,
+    "before": 338,
+    "beforePass": 0,
+    "beforeWrong": 198,
+    "after": 407,
+    "afterPass": 0,
+    "afterWrong": 196
+  },
+  "overlap": {
+    "n": 482,
+    "before": 0,
+    "beforePass": 28,
+    "beforeWrong": 0,
+    "after": 0,
+    "afterPass": 28,
+    "afterWrong": 0
+  },
+  "loose-overlap": {
+    "n": 256,
+    "before": 0,
+    "beforePass": 3,
+    "beforeWrong": 0,
+    "after": 0,
+    "afterPass": 3,
+    "afterWrong": 0
+  },
+  "GLB-wheel": {
+    "n": 94,
+    "before": 21,
+    "beforePass": 0,
+    "beforeWrong": 23,
+    "after": 30,
+    "afterPass": 0,
+    "afterWrong": 23
+  },
+  "GLB-dial": {
+    "n": 93,
+    "before": 16,
+    "beforePass": 0,
+    "beforeWrong": 13,
+    "after": 26,
+    "afterPass": 0,
+    "afterWrong": 12
+  },
+  "GLB-base": {
+    "n": 95,
+    "before": 33,
+    "beforePass": 0,
+    "beforeWrong": 10,
+    "after": 46,
+    "afterPass": 0,
+    "afterWrong": 10
+  },
+  "GLB-keys": {
+    "n": 99,
+    "before": 12,
+    "beforePass": 0,
+    "beforeWrong": 38,
+    "after": 16,
+    "afterPass": 0,
+    "afterWrong": 37
+  },
+  "GLB-cap": {
+    "n": 111,
+    "before": 36,
+    "beforePass": 0,
+    "beforeWrong": 21,
+    "after": 37,
+    "afterPass": 0,
+    "afterWrong": 21
+  },
+  "GLB-axle": {
+    "n": 211,
+    "before": 63,
+    "beforePass": 0,
+    "beforeWrong": 37,
+    "after": 95,
+    "afterPass": 0,
+    "afterWrong": 37
+  },
+  "fitted-overlap": {
+    "n": 226,
+    "before": 0,
+    "beforePass": 25,
+    "beforeWrong": 0,
+    "after": 0,
+    "afterPass": 25,
+    "afterWrong": 0
+  },
+  "GLB-m1": {
+    "n": 79,
+    "before": 14,
+    "beforePass": 14,
+    "beforeWrong": 0,
+    "after": 14,
+    "afterPass": 14,
+    "afterWrong": 0
+  },
+  "GLB-join": {
+    "n": 477,
+    "before": 87,
+    "beforePass": 87,
+    "beforeWrong": 0,
+    "after": 89,
+    "afterPass": 89,
+    "afterWrong": 0
+  },
+  "GLB-m2": {
+    "n": 65,
+    "before": 23,
+    "beforePass": 23,
+    "beforeWrong": 0,
+    "after": 23,
+    "afterPass": 23,
+    "afterWrong": 0
+  },
+  "GLB-m3": {
+    "n": 57,
+    "before": 15,
+    "beforePass": 15,
+    "beforeWrong": 0,
+    "after": 15,
+    "afterPass": 15,
+    "afterWrong": 0
+  },
+  "GLB-m4": {
+    "n": 50,
+    "before": 0,
+    "beforePass": 0,
+    "beforeWrong": 0,
+    "after": 0,
+    "afterPass": 0,
+    "afterWrong": 0
+  },
+  "GLB-m5": {
+    "n": 62,
+    "before": 13,
+    "beforePass": 13,
+    "beforeWrong": 0,
+    "after": 14,
+    "afterPass": 14,
+    "afterWrong": 0
+  },
+  "GLB-m6": {
+    "n": 63,
+    "before": 3,
+    "beforePass": 3,
+    "beforeWrong": 0,
+    "after": 3,
+    "afterPass": 3,
+    "afterWrong": 0
+  },
+  "GLB-m7": {
+    "n": 58,
+    "before": 14,
+    "beforePass": 14,
+    "beforeWrong": 0,
+    "after": 15,
+    "afterPass": 15,
+    "afterWrong": 0
+  },
+  "GLB-m8": {
+    "n": 43,
+    "before": 5,
+    "beforePass": 5,
+    "beforeWrong": 0,
+    "after": 5,
+    "afterPass": 5,
+    "afterWrong": 0
+  },
+  "real-m2": {
+    "n": 97,
+    "before": 71,
+    "beforePass": 71,
+    "beforeWrong": 0,
+    "after": 71,
+    "afterPass": 71,
+    "afterWrong": 0
+  },
+  "real-m3": {
+    "n": 81,
+    "before": 47,
+    "beforePass": 47,
+    "beforeWrong": 0,
+    "after": 47,
+    "afterPass": 47,
+    "afterWrong": 0
+  },
+  "real-m7": {
+    "n": 78,
+    "before": 18,
+    "beforePass": 18,
+    "beforeWrong": 0,
+    "after": 18,
+    "afterPass": 18,
+    "afterWrong": 0
+  },
+  "real-m6": {
+    "n": 99,
+    "before": 35,
+    "beforePass": 35,
+    "beforeWrong": 0,
+    "after": 37,
+    "afterPass": 37,
+    "afterWrong": 0
+  },
+  "real-plain": {
+    "n": 120,
+    "before": 0,
+    "beforePass": 0,
+    "beforeWrong": 0,
+    "after": 0,
+    "afterPass": 0,
+    "afterWrong": 0
+  }
+}

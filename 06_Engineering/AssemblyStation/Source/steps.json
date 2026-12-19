@@ -1,0 +1,1370 @@
+{
+  "1-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 1,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "base",
+        "cap"
+      ],
+      "animationId": "stick",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "1-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 1,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "base",
+        "cap"
+      ],
+      "animationId": "stick",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "1-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 1,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "base",
+        "cap"
+      ],
+      "animationId": "stick",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "1-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 1,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "base",
+        "cap"
+      ],
+      "animationId": "stick",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "2-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 2,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "shell",
+        "axle"
+      ],
+      "animationId": "axle1",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "2-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 2,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "shell",
+        "axle"
+      ],
+      "animationId": "axle1",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "2-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 2,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "shell",
+        "axle"
+      ],
+      "animationId": "axle1",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "2-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 2,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "shell",
+        "axle"
+      ],
+      "animationId": "axle1",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "3-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 3,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "axle"
+      ],
+      "animationId": "axle2",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "3-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 3,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "axle"
+      ],
+      "animationId": "axle2",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "3-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 3,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "axle"
+      ],
+      "animationId": "axle2",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "3-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 3,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "axle"
+      ],
+      "animationId": "axle2",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "4-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 4,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "shell"
+      ],
+      "animationId": "close",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "4-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 4,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "shell"
+      ],
+      "animationId": "close",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "4-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 4,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "shell"
+      ],
+      "animationId": "close",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "4-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 4,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "shell"
+      ],
+      "animationId": "close",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "5-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 5,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "wheel"
+      ],
+      "animationId": "bar",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "5-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 5,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "wheel"
+      ],
+      "animationId": "bar",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "5-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 5,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "wheel"
+      ],
+      "animationId": "bar",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "5-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 5,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "wheel"
+      ],
+      "animationId": "bar",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "6-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 6,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "dial"
+      ],
+      "animationId": "dial",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "6-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 6,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "dial"
+      ],
+      "animationId": "dial",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "6-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 6,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "dial"
+      ],
+      "animationId": "dial",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "6-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 6,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "dial"
+      ],
+      "animationId": "dial",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "7-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 7,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "keys"
+      ],
+      "animationId": "keys",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "7-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 7,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "keys"
+      ],
+      "animationId": "keys",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "7-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 7,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "keys"
+      ],
+      "animationId": "keys",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "7-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 7,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "keys"
+      ],
+      "animationId": "keys",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "8-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 8,
+      "totalSteps": 8,
+      "status": "ready",
+      "targetParts": [
+        "stick"
+      ],
+      "animationId": "finish",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "8-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 8,
+      "totalSteps": 8,
+      "status": "correct",
+      "targetParts": [
+        "stick"
+      ],
+      "animationId": "finish",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "8-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 8,
+      "totalSteps": 8,
+      "status": "incorrect",
+      "targetParts": [
+        "stick"
+      ],
+      "animationId": "finish",
+      "error": {
+        "code": "WRONG_PART",
+        "message": "拿取不符，请核对本步零件。"
+      }
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "8-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "type": "assembly_state",
+      "modelId": "19507D",
+      "step": 8,
+      "totalSteps": 8,
+      "status": "waiting",
+      "targetParts": [
+        "stick"
+      ],
+      "animationId": "finish",
+      "error": null
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "9-ready": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "modelId": "19507D",
+      "type": "completed"
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "9-correct": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "modelId": "19507D",
+      "type": "completed"
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "9-incorrect": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "modelId": "19507D",
+      "type": "completed"
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "9-waiting": {
+    "state": {
+      "sessionId": "demo",
+      "revision": 0,
+      "modelId": "19507D",
+      "type": "completed"
+    },
+    "lights": {
+      "1": [
+        0,
+        0,
+        0
+      ],
+      "2": [
+        0,
+        0,
+        0
+      ],
+      "3": [
+        0,
+        0,
+        0
+      ],
+      "4": [
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

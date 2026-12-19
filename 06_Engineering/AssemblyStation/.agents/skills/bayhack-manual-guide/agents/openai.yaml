@@ -1,0 +1,4 @@
+interface:
+  display_name: "BayHack · 无模型查证引导"
+  short_description: "按实物型号联网核对原厂说明和版本，生成逐步可追溯的操作引导"
+  default_prompt: "使用 $bayhack-manual-guide 为没有模型的实物查找适用资料，并给出有出处的操作步骤。"

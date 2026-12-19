@@ -1,0 +1,84 @@
+/* 黑屏语音引导：屏幕上只有纯黑与一个几乎看不见的状态点 */
+.vo {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: #000;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.vo__hint {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  color: #fff;
+  opacity: 0.16;
+  animation: vo-fade 2.4s ease-in-out infinite;
+}
+
+.vo__hint--error {
+  opacity: 0.42;
+  letter-spacing: 0.06em;
+  color: #e0837a;
+  animation: none;
+}
+
+/* 在听 / 就位：右下角一个 4px 的点，几乎看不见，只给自己人确认状态 */
+.vo__dot {
+  position: absolute;
+  right: 20px;
+  bottom: 22px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.14;
+  animation: vo-breathe 1.8s ease-in-out infinite;
+}
+
+.vo__dot--done {
+  background: #7fd8a8;
+  opacity: 0.1;
+  animation: none;
+}
+
+/* 给读屏和现场调试用的隐藏文本 */
+.vo__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes vo-breathe {
+  0%,
+  100% {
+    opacity: 0.05;
+  }
+  50% {
+    opacity: 0.28;
+  }
+}
+
+@keyframes vo-fade {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.24;
+  }
+}

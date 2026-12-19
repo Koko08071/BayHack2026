@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "四格灯光状态 v2",
+  "description": "每次 HTTP POST 或 WebSocket 文本帧含四格的完整 RGB 状态。黑色表示熄灭。",
+  "type": "object",
+  "required": ["1","2","3","4"],
+  "additionalProperties": false,
+  "properties": {
+    "1": {"$ref":"#/$defs/rgb"},
+    "2": {"$ref":"#/$defs/rgb"},
+    "3": {"$ref":"#/$defs/rgb"},
+    "4": {"$ref":"#/$defs/rgb"}
+  },
+  "$defs": {
+    "rgb": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": {"type":"integer","minimum":0,"maximum":255}
+    }
+  },
+  "examples": [
+    {"1":[0,0,0],"2":[255,180,80],"3":[0,0,0],"4":[0,0,0]},
+    {"1":[255,0,0],"2":[255,0,0],"3":[255,0,0],"4":[255,0,0]},
+    {"1":[255,0,0],"2":[0,255,0],"3":[0,0,255],"4":[0,0,0]},
+    {"1":[0,0,0],"2":[0,0,0],"3":[0,0,0],"4":[0,0,0]}
+  ]
+}

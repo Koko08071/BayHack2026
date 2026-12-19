@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>P4 灯带控制台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101416;color:#f2f6f5;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{width:min(990px,92%);margin:5vh auto}header,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #374042;padding-bottom:20px;margin-bottom:36px}.brand{letter-spacing:2px;font-weight:700}.light{display:inline-block;width:12px;height:12px;border-radius:50%;background:#a2f2bc;box-shadow:0 0 18px #86edb999;margin-right:10px}#status{color:#b4c6c1}h1{font-size:clamp(26px,4vw,39px);line-height:1.3;margin:0 0 10px}p{margin:6px 0 18px;color:#b5c3c6}section{padding:25px;background:#191f22;border:1px solid #333c40;border-radius:20px;min-width:0}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin-top:24px}h2{font-size:17px;margin:0}small,code{font:13px/1.6 Consolas,monospace;color:#99b1b7}textarea{margin:18px 0 12px;width:100%;background:#0e1214;resize:vertical;min-height:165px;color:#b5f7cf;outline:none;border:1px solid #435054;border-radius:12px;padding:18px;font:16px/1.8 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}textarea:focus{border-color:#8adfb7}button,a{font:inherit;color:#c6f4df;cursor:pointer}button{background:#272f32;border:1px solid #414c50;border-radius:10px;padding:9px 14px;color:#e1e9e8}button:hover{border-color:#a7eac6}button:disabled{opacity:.45;cursor:wait}#send{background:#aff6c9;color:#10251c;border:none;font-weight:700;padding:11px 23px}#msg{font-size:14px;margin:15px 0 0;min-height:23px;overflow-wrap:anywhere}.bad{color:#ffaf9c}.ok{color:#a5efbf}#next{padding:18px;background:#1b382f;border-radius:12px;margin-top:18px}#next a{font:600 18px monospace;display:block;margin:8px 0}.group{margin-top:16px;padding-top:14px;border-top:1px solid #343d40}.bars{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:6px}.bars i{background:var(--color,#323b3f);border-radius:4px;height:8px}#help{font-size:14px}#help b{display:block;margin:20px 0 4px;color:#e6f2ec}#links{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}#links button{font-size:13px;padding:5px 10px}footer{margin:25px 3px;color:#91a0a4;font-size:13px}[hidden]{display:none!important}@media(max-width:720px){.grid{grid-template-columns:1fr}section{padding:18px}header{margin-bottom:22px}main{margin:20px auto}textarea{font-size:15px}}
+</style>
+<main>
+<header><div class="brand"><span class="light"></span>P4　灯带控制台</div><span id="status">正在连接设备…</span></header>
+<h1 id="title">配置 Wi-Fi</h1>
+<p id="hint">先连接 P4 配网热点，再输入路由器的 2.4 GHz Wi-Fi 名称和密码。</p>
+<div id="next" hidden></div>
+<div class="grid">
+<section><div class="line"><h2><label for="json">JSON 指令</label></h2><small>POST /api</small></div>
+<textarea id="json" spellcheck="false" autocorrect="off" autocomplete="off" autocapitalize="off" aria-label="JSON 指令"></textarea>
+<div class="row"><button id="reset">恢复示例</button><button id="send" disabled>发送配网指令</button></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<div id="links" hidden><button data-id="1,2,3,4">全选</button><button data-id="1,2">右侧</button><button data-id="3,4">左侧</button><button data-id="1,2,3,4" data-off="1">全灭示例</button></div>
+</section>
+<section><h2 id="side">首次连接</h2>
+<div id="help"><b>01　填写 Wi-Fi</b>保留双引号，将 name 和 password 填在引号内。输入框会明文显示密码，发送后清空。<b>02　等待分配地址</b>通常需要几秒。若热点短暂断开，请重新连回 P4 热点。<b>03　打开控制页</b>记下新地址，电脑切回同一 Wi-Fi，再打开该地址。只在可信网络使用。</div>
+<div id="groups" hidden></div>
+</section></div>
+<footer>ESP32-S3　·　4 组 × 2 条 × 10 颗　·　亮度上限 16 / 255　·　Ctrl + Enter 发送</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const wifi='{\n  "cmd": "wifi",\n  "name": "",\n  "password": ""\n}';
+const palette=[[255,0,0],[0,255,0],[0,0,255],[255,96,0]];
+function sample(ids=[1,2,3,4],colors={}){
+  return '{\n'+ids.map(id=>'  "' + id + '": ['+(colors[id]||palette[id-1]).join(', ')+']').join(',\n')+'\n}';
+}
+const rgbOK=c=>Array.isArray(c)&&c.length===3&&c.every(n=>Number.isInteger(n)&&n>=0&&n<=255);
+function groupMap(c){
+  if(!c||typeof c!=='object'||Array.isArray(c))return null;
+  const keys=Object.keys(c);
+  return keys.length&&keys.every(k=>/^[1-4]$/.test(k)&&rgbOK(c[k]))?c:null;
+}
+const pins=['4 + 6','15 + 17','1 + 42','40 + 38'];
+let mode='',pending=false,sending=false,online=false,wasBusy=false,oldIP='';
+function note(t,bad=false){$('msg').className=bad?'bad':'ok';$('msg').textContent=t}
+function demo(){$('json').value=mode==='control'?sample():wifi}
+function parse(text){
+  try{return JSON.parse(text)}catch{
+    // Accept the shorthand keys and bare wifi command without executing input.
+    const normalized=text.replace(/"(?:\\.|[^"\\])*"|[：，]/g,t=>t==='：'?':':t==='，'?',':t)
+      .replace(/"(?:\\.|[^"\\])*"|([{,]\s*)(cmd|name|password|[1-4])(\s*:)/g,
+      (token,a,key,b)=>key?a+'"'+key+'"'+b:token)
+      .replace(/^(\s*\{\s*"cmd"\s*:\s*)wifi(?=\s*[,}])/,'$1"wifi"');
+    return JSON.parse(normalized);
+  }
+}
+function display(s){
+  online=true;
+  const control=!!s.ip && !s.setup;
+  const next=control?'control':'setup';
+  if(mode!==next){
+    mode=next;demo();
+    $('title').textContent=control?'分组调色':'配置 Wi-Fi';
+    $('hint').textContent=control?'每个组号对应 [红, 绿, 蓝]，数值为 0–255。只写需要改变的组，其余保持原色。':'请填写 2.4 GHz Wi-Fi 名称和密码。密码只提交给本机连接的 ESP32-S3。';
+    $('send').textContent=control?'发送颜色':'发送配网指令';
+    $('side').textContent=control?'各组当前颜色':'首次连接';
+    $('help').hidden=control;$('groups').hidden=$('links').hidden=!control;
+  }
+  $('status').textContent=s.busy?'正在连接 Wi-Fi…':s.ip?'在线 · '+s.ip:'已开启配网热点';
+  if(s.ip && s.setup && !s.busy){
+    const url='http://'+s.ip+'/';
+    if($('next').hidden || oldIP!==s.ip){
+      $('next').hidden=false;oldIP=s.ip;
+      const a=document.createElement('a');a.href=a.textContent=url;
+      $('next').replaceChildren('已连接。请记下地址，电脑切回同一 Wi-Fi 后打开',a,
+        s.saved?'配网热点将在约两分钟后关闭。':'本次未保存，断电后需重新配网。');
+    }
+  }else $('next').hidden=true;
+  if(!s.busy && (wasBusy||pending)){
+    if(!s.ip)note('连接失败，请核对名称、密码和 2.4 GHz 网络，重新提交。',true);
+    else note('当前控制地址为 http://'+s.ip+'/');
+    pending=false;
+  }
+  wasBusy=s.busy;
+  $('send').disabled=s.busy||sending;
+  if(!control)return;
+  $('groups').replaceChildren(...s.groups.map((rgb,i)=>{
+    const row=document.createElement('div'); row.className='group';
+    row.innerHTML='<div class="line"><b>组 '+(i+1)+'</b><small>GPIO '+pins[i]+'</small></div>'+
+    '<div class="bars">'+('<i></i>'.repeat(10))+'</div>'+
+    '<div class="bars">'+('<i></i>'.repeat(10))+'</div><small></small>';
+    row.lastElementChild.textContent='RGB  '+rgb.join(' / ');
+    if(rgb.some(Boolean))row.style.setProperty('--color','rgb('+rgb.join(',')+')');
+    return row;
+  }));
+}
+async function poll(){
+  if(sending)return;
+  try{const r=await fetch('/api/state',{cache:'no-store',signal:AbortSignal.timeout(3500)});
+      if(!r.ok)throw Error();const data=await r.json();if(!sending)display(data)}
+  catch{online=false;$('send').disabled=true;$('status').textContent='连接中断 · 自动重试中';
+        if(!oldIP)note('请连接 P4 配网热点，或通过局域网地址重新打开。',true)}
+}
+async function send(){
+  if(!online||sending||$('send').disabled)return;
+  let cmd;
+  try{cmd=parse($('json').value)}catch{return note('JSON 格式不正确，请用英文双引号包住键名和字符串。',true)}
+  if(mode==='setup'){
+    if(cmd?.cmd!=='wifi'||typeof cmd.name!=='string'||!cmd.name||typeof cmd.password!=='string')return note('请先填写 cmd、name 和 password。',true);
+    const len=t=>new TextEncoder().encode(t).length;
+    if(len(cmd.name)>32 || (cmd.password && (len(cmd.password)<8||len(cmd.password)>63)))return note('名称最多 32 字节，密码 8–63 字节。开放网络密码留空。',true);
+  }else{
+    cmd=groupMap(cmd);
+    if(!cmd)return note('请用 1–4 作组号，每组填写三个 0–255 的整数。',true);
+  }
+  sending=true;$('send').disabled=true;
+  if(mode==='setup')demo();
+  try{
+    const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cmd),signal:AbortSignal.timeout(7000)});
+    const data=await r.json();
+    if(!r.ok)return note(({busy:'板子正在配网，请稍后重试。',setup_only:'请连接配网热点再提交。',wifi_first:'请先配网。'})[data.error]||'设备拒绝这条指令，请检查字段。',true);
+    if(mode==='setup'){pending=true;note('配网指令已发送，正在等待地址…')}
+    else{display(data);note('已更新第 '+Object.keys(cmd).join('、')+' 组。')}
+  }catch{note('连接暂时中断，请检查当前 Wi-Fi 并等待设备重连。',true)}
+  finally{sending=false;if(!pending)$('send').disabled=!online}
+}
+$('reset').onclick=()=>{demo();note('')};$('send').onclick=send;
+$('json').onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')send()};
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
+  let colors;try{colors=groupMap(parse($('json').value))}catch{}
+  const ids=b.dataset.id.split(',').map(Number);
+  $('json').value=sample(ids,b.dataset.off?Object.fromEntries(ids.map(i=>[i,[0,0,0]])):colors||{});
+  note('示例已填入，点击「发送颜色」生效。');
+});
+demo();poll();setInterval(poll,2200);
+</script>
+</html>

@@ -1,0 +1,11 @@
+{
+  "id": "handle",
+  "name": "19507D 手柄",
+  "cover": "/covers/handle.png",
+  "steps": [
+    { "n": 1, "title": "装入双轴", "parts": ["axle_01", "axle_02"], "from": "01 区，两根黑色连接轴", "action": "分别插入中间的两个孔", "check": "两个孔各有一根轴，合盖前看清楚" },
+    { "n": 2, "title": "合上外壳", "parts": ["shell_b"], "from": "02 区，另一片外壳", "action": "对准双轴，合上两片外壳", "check": "朝向一致，外壳合拢" },
+    { "n": 3, "title": "安装底件", "parts": ["base_01", "base_02"], "from": "03 区，两个底部圆件", "action": "在两端各装一个底件", "check": "两端都装好，再翻面" },
+    { "n": 4, "title": "翻面装配", "parts": ["dial", "buttons"], "from": "04 区，圆盘和彩键模块", "action": "翻到正面，按图分别装到对应一端", "check": "两件齐全，位置与成品图一致" }
+  ]
+}

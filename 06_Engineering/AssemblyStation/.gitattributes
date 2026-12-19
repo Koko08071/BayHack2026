@@ -1,0 +1,9 @@
+* -text
+*.exe binary
+*.gz binary
+*.task binary
+*.glb binary
+Source/assembly.js linguist-generated
+Source/mobile.html linguist-generated
+Source/dashboard.html linguist-generated
+**/three.min.js linguist-vendored

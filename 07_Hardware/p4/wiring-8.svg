@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 860" width="1100" height="860">
+<rect width="1100" height="860" fill="#f4f8fc"/>
+<g font-family="Microsoft YaHei, SimHei, sans-serif" fill="#132a43" font-size="20">
+<text x="40" y="55" font-size="32" font-weight="bold">P4　左右各四条灯带</text>
+<text x="41" y="96" fill="#415771">两个 USB-C 口朝上 ↑　白框为黄色 S 信号针。同侧相邻的两条灯带为一组。</text>
+<rect x="36" y="122" width="1028" height="560" rx="22" fill="#14283e"/>
+<g text-anchor="middle" fill="white">
+<text x="118" y="163" font-weight="bold">左侧</text><text x="982" y="163" font-weight="bold">右侧</text>
+<text x="550" y="166" font-weight="bold">↑ USB-C ↑</text>
+<g font-size="15"><text x="383" y="163">S</text><text x="717" y="163">S</text><text x="340" y="163">5V</text><text x="760" y="163">5V</text><text x="297" y="163">GND</text><text x="803" y="163">GND</text><text x="254" y="163">3.3V</text><text x="846" y="163">3.3V</text></g>
+<g transform="translate(0 202)" opacity="0.43">
+
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">37</text><text x="665" y="7" font-weight="bold">18</text>
+
+</g>
+<g transform="translate(0 245)" opacity="1">
+<rect x="51" y="-20" width="998" height="40" rx="8" fill="#284964"/><text x="118" y="7">组 4 · 8 号</text><text x="982" y="7">组 2 · 7 号</text><path d="M184 0h44 M872 0h44 M462 0h176" stroke="#8ecfd2" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">38</text><text x="665" y="7" font-weight="bold">17</text>
+<rect x="364" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/><rect x="698" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(0 288)" opacity="0.43">
+
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">39</text><text x="665" y="7" font-weight="bold">16</text>
+
+</g>
+<g transform="translate(0 331)" opacity="1">
+<rect x="51" y="-20" width="998" height="40" rx="8" fill="#284964"/><text x="118" y="7">组 4 · 6 号</text><text x="982" y="7">组 2 · 5 号</text><path d="M184 0h44 M872 0h44 M462 0h176" stroke="#8ecfd2" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">40</text><text x="665" y="7" font-weight="bold">15</text>
+<rect x="364" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/><rect x="698" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(0 374)" opacity="0.43">
+
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">41</text><text x="665" y="7" font-weight="bold">7</text>
+
+</g>
+<g transform="translate(0 417)" opacity="1">
+<rect x="51" y="-20" width="998" height="40" rx="8" fill="#284964"/><text x="118" y="7">组 3 · 4 号</text><text x="982" y="7">组 1 · 3 号</text><path d="M184 0h44 M872 0h44 M462 0h176" stroke="#8ecfd2" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">42</text><text x="665" y="7" font-weight="bold">6</text>
+<rect x="364" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/><rect x="698" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(0 460)" opacity="0.43">
+
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">2</text><text x="665" y="7" font-weight="bold">5</text>
+
+</g>
+<g transform="translate(0 503)" opacity="1">
+<rect x="51" y="-20" width="998" height="40" rx="8" fill="#284964"/><text x="118" y="7">组 3 · 2 号</text><text x="982" y="7">组 1 · 1 号</text><path d="M184 0h44 M872 0h44 M462 0h176" stroke="#8ecfd2" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">1</text><text x="665" y="7" font-weight="bold">4</text>
+<rect x="364" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/><rect x="698" y="-19" width="38" height="38" rx="7" fill="none" stroke="white" stroke-width="2"/>
+</g>
+<g transform="translate(0 546)" opacity="0.43">
+
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">RX</text><text x="665" y="7" font-weight="bold">RST</text>
+
+</g>
+<g transform="translate(0 589)" opacity="0.43">
+
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">TX</text><text x="665" y="7" font-weight="bold">3V3</text>
+
+</g>
+<g transform="translate(0 632)" opacity="0.43">
+
+<rect x="368" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="378" y="-5" width="10" height="10" fill="#19273d"/><rect x="702" y="-15" width="30" height="30" rx="5" fill="#ffda54"/><rect x="712" y="-5" width="10" height="10" fill="#19273d"/><rect x="325" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="335" y="-5" width="10" height="10" fill="#19273d"/><rect x="745" y="-15" width="30" height="30" rx="5" fill="#e95263"/><rect x="755" y="-5" width="10" height="10" fill="#19273d"/><rect x="282" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="292" y="-5" width="10" height="10" fill="#19273d"/><rect x="788" y="-15" width="30" height="30" rx="5" fill="#519dff"/><rect x="798" y="-5" width="10" height="10" fill="#19273d"/><rect x="239" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="249" y="-5" width="10" height="10" fill="#19273d"/><rect x="831" y="-15" width="30" height="30" rx="5" fill="#25ba95"/><rect x="841" y="-5" width="10" height="10" fill="#19273d"/>
+<text x="435" y="7" font-weight="bold">GND</text><text x="665" y="7" font-weight="bold">3V3</text>
+
+</g>
+</g>
+<text x="44" y="733" font-weight="bold">从下往上　左侧 1、42、40、38　｜　右侧 4、6、15、17</text>
+<text x="44" y="778" fill="#425970">先断电。每条黄线接对应信号，红线接外置稳压 5V，黑线接电源负极并与板上蓝色 GND 共地。</text>
+<text x="44" y="819" fill="#425970">八条各 10 颗，按组控制颜色。扩展板红色和绿色电源针留空。</text>
+</g></svg>
+

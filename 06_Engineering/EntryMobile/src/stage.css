@@ -1,0 +1,163 @@
+/* ---------- 拼搭全屏页（横屏 + 镜面反射） ---------- */
+
+.bs {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.bs__rot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center center;
+  background: #050507;
+  overflow: hidden;
+}
+
+.bs__view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #050507;
+}
+
+/* 静默兜底：整屏可点（点一下 = 我放好了 / 下一步） */
+.bs__tap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+}
+
+/* 左上角返回 + 方向切换 */
+.bs__back {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(10, 10, 12, 0.5);
+  color: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+  z-index: 7;
+}
+
+.bs__back svg { width: 18px; height: 18px; }
+
+/* 右上角语音状态（只有一个点，没有文字） */
+.bs__mic {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 12px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  z-index: 7;
+}
+
+.bs__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bs__mic[data-on='1'] .bs__dot {
+  background: #4ade80;
+  box-shadow: 0 0 10px rgba(74, 222, 128, 0.75);
+}
+
+.bs__mic[data-on='err'] .bs__dot {
+  background: #f87171;
+}
+
+/* 正在收音：底部中央一圈向外扩散的光 */
+.bs__pulse {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 60px;
+  height: 60px;
+  margin-left: -30px;
+  border-radius: 999px;
+  z-index: 2;
+  pointer-events: none;
+  animation: bs-pulse 1.7s ease-out infinite;
+}
+
+@keyframes bs-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.34); opacity: 1; }
+  70%  { box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); opacity: 0.85; }
+  100% { box-shadow: 0 0 0 26px rgba(255, 255, 255, 0); opacity: 0; }
+}
+
+/* 生成中：黑底 + 转圈 + 细节进度环 */
+.bs__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #050507;
+  animation: bs-fade 0.5s ease both;
+}
+
+.bs__spin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-top-color: rgba(255, 255, 255, 0.9);
+  animation: bs-spin 0.95s linear infinite;
+}
+
+.bs__arc {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+  border-radius: 999px;
+  background: conic-gradient(rgba(255, 255, 255, 0.5) calc(var(--p, 0) * 1%), rgba(255, 255, 255, 0.06) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+}
+
+@keyframes bs-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 成片播放：铺满模型所在的位置，播完淡出回到模型 */
+.bs__video {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050507;
+  animation: bs-fade 0.6s ease both;
+}
+
+@keyframes bs-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

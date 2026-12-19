@@ -1,0 +1,147 @@
+/* 台面画面：3D 与图示卡 */
+
+.st3 {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #060608;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.st3__view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.st3__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #060608;
+  color: rgba(244, 244, 246, 0.4);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+
+.st3__spin {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-top-color: rgba(255, 255, 255, 0.8);
+  animation: st3-spin 0.9s linear infinite;
+}
+
+@keyframes st3-spin { to { transform: rotate(360deg); } }
+
+/* ---------- 图示卡 ---------- */
+
+.stc {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 236, 205, 0.1), rgba(0, 0, 0, 0) 62%),
+    linear-gradient(170deg, #16161a 0%, #0b0b0e 62%, #08080a 100%);
+}
+
+.stc__inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 18px;
+  text-align: center;
+}
+
+.stc__num {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  font-family: var(--serif);
+  font-size: 54px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.07);
+  letter-spacing: -0.02em;
+}
+
+.stc__kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 184, 107, 0.8);
+  text-transform: uppercase;
+}
+
+.stc__title {
+  margin: 0 0 16px;
+  font-family: var(--serif);
+  font-size: clamp(20px, 5.6vw, 26px);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.stc__parts {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stc__part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: rgba(244, 244, 246, 0.56);
+}
+
+.stc__part em {
+  font-style: normal;
+  font-size: 10.5px;
+  color: rgba(255, 184, 107, 0.7);
+}
+
+.stc__action {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(244, 244, 246, 0.82);
+  max-width: 26em;
+}
+
+.stc__check {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(244, 244, 246, 0.36);
+}
+
+.stc__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(75% 70% at 50% 55%, #000 30%, transparent 100%);
+  pointer-events: none;
+}

@@ -1,0 +1,11 @@
+backup/
+build/
+out/
+*.log
+sdkconfig
+sdkconfig.old
+tests/*.obj
+tests/*.exe
+tests/*.lib
+tests/*.exp
+main/setup_key.h

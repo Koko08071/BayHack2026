@@ -1,0 +1,24 @@
+{
+  "model": "31134",
+  "version": "2023",
+  "sources": {
+    "manual": {
+      "title": "LEGO 31134 原厂说明书目录",
+      "url": "https://www.lego.com/en-us/service/building-instructions/31134",
+      "model": "31134",
+      "version": "2023",
+      "verified": true
+    }
+  },
+  "steps": [
+    {
+      "action": "对照包装编号，从原厂页面选择与目标成品一致的说明书。",
+      "check": "页面套装编号为 31134，年份为 2023。",
+      "source": "manual",
+      "locator": "Select the instructions you want"
+    },
+    {
+      "blocked": "尚未核实目标成品对应的具体装配页，请先核对图示。"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "BayHack · 模型装配引导"
+  short_description: "核对已有装配模型与物料表，按服务器实时进度逐步引导组装"
+  default_prompt: "使用 $bayhack-model-assembly 按现有模型和装配台当前状态指导我完成下一步。"

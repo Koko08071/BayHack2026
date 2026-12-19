@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Matter · 黄翼飞机</title><style>
+body{margin:0;background:#000;font:14px/1.4 system-ui;overflow:hidden}#planeStage{height:100dvh;box-sizing:border-box}#planeprev,#planenext{display:none}
+#planeStage{min-width:0;min-height:0;background:#f6faf9;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:1px solid #cfdfdc;border-radius:16px;overflow:hidden;color:#183d38}
+#planeStage[hidden]{display:none}
+#planeStage header,#planeStage footer{display:flex;align-items:center;gap:8px;background:white;padding:10px 12px}
+#planeStage header b{color:#123734;font-size:17px;flex:1}#planeCount{font-weight:600;color:#076c60}
+#planeStage button,#modelChoice{background:white;color:#19443c;border:1px solid #d6e4e1;border-radius:9px;padding:7px 10px;cursor:pointer;font:inherit}
+#planeStage button:disabled{opacity:.48;cursor:default}
+#planeStage #planenext{background:#06695c;color:white}
+#planeSeek{flex:1;min-width:30px;accent-color:#00695c}
+#planeView{position:relative;min-height:0;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(#dce8e7 .7px,transparent .9px) 0 0/18px 18px}
+#planeView canvas{width:100%;height:100%;display:block}
+#planeChip,#planeHome{position:absolute;z-index:1}
+#planeChip{top:12px;left:14px;padding:4px 10px;border-radius:8px;background:#e3f6ed;color:#086355;font-weight:600;font-size:13px}
+#planeHome{right:12px;bottom:10px}
+#planeStage.blank>*{visibility:hidden}
+#planeStage:fullscreen,#planeStage:fullscreen #planeView,#planeStage.clean,#planeStage.clean #planeView{background:#000;border:0;border-radius:0}
+#planeStage:fullscreen,#planeStage.clean{display:block}
+#planeStage:fullscreen #planeView,#planeStage.clean #planeView{height:100%}
+#planeStage:fullscreen :is(header,footer,button,span),#planeStage.clean :is(header,footer,button,span){display:none}
+.mirror-x canvas{transform:scaleX(-1)}.mirror-y canvas{transform:scaleY(-1)}
+@media(orientation:portrait){#planeStage.clean{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}}
+</style><body><section id="planeStage" class="blank">
+ <header><b id="planeTitle"></b><span id="planeCount"></span><button id="planeFull">投影</button></header>
+ <div id="planeView"><span id="planeChip"></span><button id="planeHome">视角复位</button></div>
+ <footer><button id="planePlay">暂停</button><input type="range" aria-label="飞机动画进度" min="0" max="1000" id="planeSeek"><button id="planeprev">上一步</button><button id="planenext">下一步</button></footer>
+</section><script src="/three.min.js"></script><script src="/plane.js"></script></body></html>

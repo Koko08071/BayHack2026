@@ -1,0 +1,142 @@
+{
+  "loose": {
+    "total": 1005,
+    "before": 239,
+    "beforeOther": 119,
+    "after": 407,
+    "afterOther": 154
+  },
+  "shell": {
+    "total": 223,
+    "before": 134,
+    "beforeOther": 53,
+    "after": 134,
+    "afterOther": 56
+  },
+  "light": {
+    "total": 646,
+    "before": 175,
+    "beforeOther": 52,
+    "after": 246,
+    "afterOther": 63
+  },
+  "occluded": {
+    "total": 757,
+    "before": 127,
+    "beforeOther": 72,
+    "after": 226,
+    "afterOther": 96
+  },
+  "reject": {
+    "total": 1041,
+    "before": 0,
+    "beforeOther": 14,
+    "after": 0,
+    "afterOther": 14
+  },
+  "wheel": {
+    "total": 94,
+    "before": 6,
+    "beforeOther": 6,
+    "after": 26,
+    "afterOther": 8
+  },
+  "dial": {
+    "total": 93,
+    "before": 4,
+    "beforeOther": 3,
+    "after": 27,
+    "afterOther": 5
+  },
+  "base": {
+    "total": 95,
+    "before": 15,
+    "beforeOther": 6,
+    "after": 36,
+    "afterOther": 8
+  },
+  "keys": {
+    "total": 99,
+    "before": 14,
+    "beforeOther": 13,
+    "after": 26,
+    "afterOther": 16
+  },
+  "cap": {
+    "total": 111,
+    "before": 20,
+    "beforeOther": 13,
+    "after": 36,
+    "afterOther": 21
+  },
+  "axle": {
+    "total": 211,
+    "before": 43,
+    "beforeOther": 15,
+    "after": 119,
+    "afterOther": 30
+  },
+  "stick": {
+    "total": 79,
+    "before": 3,
+    "beforeOther": 10,
+    "after": 3,
+    "afterOther": 10
+  },
+  "fitted": {
+    "total": 398,
+    "before": 63,
+    "beforeOther": 5,
+    "after": 65,
+    "afterOther": 5
+  },
+  "m2": {
+    "total": 65,
+    "before": 22,
+    "beforeOther": 0,
+    "after": 22,
+    "afterOther": 0
+  },
+  "m3": {
+    "total": 57,
+    "before": 14,
+    "beforeOther": 3,
+    "after": 14,
+    "afterOther": 3
+  },
+  "m4": {
+    "total": 50,
+    "before": 0,
+    "beforeOther": 0,
+    "after": 0,
+    "afterOther": 0
+  },
+  "m5": {
+    "total": 62,
+    "before": 1,
+    "beforeOther": 0,
+    "after": 2,
+    "afterOther": 0
+  },
+  "m6": {
+    "total": 63,
+    "before": 0,
+    "beforeOther": 0,
+    "after": 0,
+    "afterOther": 0
+  },
+  "m7": {
+    "total": 58,
+    "before": 15,
+    "beforeOther": 2,
+    "after": 16,
+    "afterOther": 2
+  },
+  "m8": {
+    "total": 43,
+    "before": 11,
+    "beforeOther": 0,
+    "after": 11,
+    "afterOther": 0
+  }
+}
