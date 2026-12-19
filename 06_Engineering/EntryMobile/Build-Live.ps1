@@ -25,7 +25,7 @@ function Invoke-AndroidTool {
 Invoke-AndroidTool aapt2.exe compile --dir "$target/res" -o "$target/res.zip"
 Invoke-AndroidTool aapt2.exe link -I $platform --manifest native/AndroidManifest.xml -o "$target/raw.apk" "$target/res.zip"
 Copy-Item -LiteralPath ./dist -Destination "$target/assets" -Recurse
-Invoke-AndroidTool javac.exe -J-Xmx256m -encoding UTF-8 -source 8 -target 8 -classpath $platform -d "$target/java" native/Main.java native/Live.java
+Invoke-AndroidTool javac.exe -J-Xmx256m -encoding UTF-8 -source 8 -target 8 -classpath $platform -d "$target/java" native/Main.java native/Live.java native/FinaleIntent.java native/FinaleVoice.java
 Invoke-AndroidTool jar.exe cf "$target/classes.jar" -C "$target/java" .
 Invoke-AndroidTool java.exe -Xmx384m -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 --lib $platform --output "$target/dex" "$target/classes.jar"
 Invoke-AndroidTool jar.exe uf "$target/raw.apk" -C "$target/dex" classes.dex -C $target assets

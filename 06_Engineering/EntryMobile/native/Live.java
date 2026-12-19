@@ -21,6 +21,7 @@ public final class Live extends Activity {
     final ExecutorService worker=Executors.newSingleThreadExecutor();
     final Handler ui=new Handler(Looper.getMainLooper());
     WebView stage;
+    FinaleVoice voice;
     FrameLayout layout;
     LinearLayout bar;
     TextView message;
@@ -72,6 +73,7 @@ public final class Live extends Activity {
         });
         view.setVisibility(View.GONE);
         makeStage();
+        voice=new FinaleVoice(this);
     }
     void makeStage(){
         stage=Main.browser(this);
@@ -93,29 +95,52 @@ public final class Live extends Activity {
         layout.addView(stage,0,new FrameLayout.LayoutParams(-1,-1));
     }
     void load(){
+        voice.stop();
         needsPage=false;
         view.setText(mirrored?"切至直视":"45° 镜像");
         stage.loadUrl(endpoint+"/display/"+current+"?clean=1&relay=1"+(mirrored?"&holo=y":""));
     }
     void problem(String text){
+        voice.stop();
         misses++;
         message.setText(text);retry.setVisibility(View.VISIBLE);showBar();
     }
     static class Denied extends IOException { Denied(String msg){super(msg);} }
+    @Override public void onRequestPermissionsResult(int code,String[] names,int[] results){
+        super.onRequestPermissionsResult(code,names,results);
+        if(code==FinaleVoice.MIC&&voice!=null)voice.permission(results.length!=0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED);
+    }
+    void postJson(HttpURLConnection c,String base,byte[] payload) throws IOException {
+        c.setRequestMethod("POST");c.setDoOutput(true);
+        c.setRequestProperty("Content-Type","application/json");
+        if(USB.equals(base))c.setRequestProperty("X-Matter","1");
+        else c.setRequestProperty("X-Matter-Key",prefs.getString("key",""));
+        c.setFixedLengthStreamingMode(payload.length);
+        try(OutputStream out=c.getOutputStream()){out.write(payload);}
+    }
+    // Send only the selected kit and completion ID, never a transcript or audio.
+    void triggerFinale(String model,String id){
+        if(!active||!model.equals(current))return;
+        final String base=endpoint;
+        worker.execute(()->{
+            HttpURLConnection c=null;
+            try{
+                c=(HttpURLConnection)new URL(base+"/api/finale").openConnection();
+                c.setInstanceFollowRedirects(false);c.setConnectTimeout(1600);c.setReadTimeout(2500);
+                postJson(c,base,new JSONObject().put("modelId",model).put("finaleId",id).toString().getBytes(StandardCharsets.UTF_8));
+                if(c.getResponseCode()==204)return;
+            }catch(Exception ignored){
+                // A dropped or stale intent must not follow the user to another model.
+            }finally{if(c!=null)c.disconnect();}
+            ui.post(()->{if(!isDestroyed()){voice.sendFailed(id);if(active)sync(false);}});
+        });
+    }
     JSONObject request(String base,boolean select) throws Exception {
         HttpURLConnection c=(HttpURLConnection)new URL(base+"/api/model").openConnection();
         c.setInstanceFollowRedirects(false);c.setUseCaches(false);
         c.setConnectTimeout(1400);c.setReadTimeout(2500);
         try {
-            if(select) {
-                c.setRequestMethod("POST");c.setDoOutput(true);
-                c.setRequestProperty("Content-Type","application/json");
-                if(USB.equals(base)) c.setRequestProperty("X-Matter","1");
-                else c.setRequestProperty("X-Matter-Key",prefs.getString("key",""));
-                byte[] payload=new JSONObject().put("modelId",requested).put("start",true).toString().getBytes(StandardCharsets.UTF_8);
-                c.setFixedLengthStreamingMode(payload.length);
-                try(OutputStream out=c.getOutputStream()){out.write(payload);}
-            }
+            if(select)postJson(c,base,new JSONObject().put("modelId",requested).put("start",true).toString().getBytes(StandardCharsets.UTF_8));
             int status=c.getResponseCode();
             if(status==403)throw new Denied("请返回图纸，在连接设置中填写电脑选模密钥");
             if(status==409)throw new Denied("电脑正在回放，请先结束回放");
@@ -161,6 +186,7 @@ public final class Live extends Activity {
                         message.setText((base.equals(USB)?"USB":"局域网")+"  ·  "+title+"  "+step+"\n"+hint);
                         retry.setVisibility(View.GONE);view.setVisibility(View.VISIBLE);
                         if(changed){load();showBar();}
+                        voice.sync(d);
                         ui.postDelayed(poll,1600);
                     });
                     return;
@@ -182,9 +208,10 @@ public final class Live extends Activity {
         active=true;stage.onResume();sync(!selected);
     }
     @Override protected void onPause(){
-        active=false;ui.removeCallbacks(poll);ui.removeCallbacks(hide);if(stage!=null)stage.onPause();super.onPause();
+        active=false;if(voice!=null)voice.stop();ui.removeCallbacks(poll);ui.removeCallbacks(hide);if(stage!=null)stage.onPause();super.onPause();
     }
     @Override protected void onDestroy(){
+        if(voice!=null)voice.stop();
         worker.shutdownNow();ui.removeCallbacksAndMessages(null);
         if(stage!=null){layout.removeView(stage);stage.destroy();}
         super.onDestroy();
