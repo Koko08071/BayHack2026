@@ -4,6 +4,8 @@ BayHack 现场版以桌面俯拍识别零件，四个料格通过灯光提示取
 
 ![组装台合成输入演示，摇杆座已核对，等待取出摇杆帽](cover.png)
 
+[技术文档目录](docs/README.md) · [硬件尺寸及图纸](docs/02-mechanical.md) · [部署与接入](docs/06-deployment.md) · [装配工序及接口](docs/07-operation.md) · [测试与验收](docs/08-verification.md) · [来源与授权](docs/09-sources.md)
+
 ## 运行现场版
 
 Windows x64 使用 Python 3.11 和 Go 1.24.6 或更高版本。首次安装依赖需要联网。以下命令在仓库根目录的 PowerShell 中执行。
@@ -20,7 +22,9 @@ Set-Location ..
 
 演示模式使用合成画面，适合检查页面和取流，无需相机、手机或灯板。请勿在演示时开启实体灯控。真实拍摄请退出演示服务，再运行 `Start-DroidCam-USB.cmd`。选择本机窗口给出的地址，用手机访问 `/holo` 查看反射显示，直视用 `/display?clean=1&relay=1`。只在可信局域网使用。
 
-## Android 展示端
+## Android 展示端 v1.1
+
+[图纸库](docs/figures/library.png)支持搜索手柄、飞机和其他预览图纸。[我的图纸](docs/figures/saved.png)可收藏、查看最近打开的项目，支持列表与网格切换。只有手柄和黄翼飞机接入实物装配任务。
 
 [拼搭台·联动源码与安装说明](06_Engineering/EntryMobile/)包含独立 Android 应用、网页源码和构建脚本。手柄 8 步、黄翼飞机 15 步。手机选模后，电脑同步当前步骤和动画。USB 模式要求主服务占用 8000 端口，并通过 ADB 转发本机 18081 端口。无线模式需手动填写服务器地址和会话密钥。
 

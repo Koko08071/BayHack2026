@@ -26,9 +26,9 @@ export interface BuildProject {
  * 顺序即展示顺序；首页按顺序轮流放进左右两列，右列整体下错半格，形成交错排布。
  */
 export const projects: BuildProject[] = [
-  { id: 'handle', name: '手柄', status: 'ready', aliases: ['手柄', '游戏机', '控制器', '手柄控制器', 'handle', '19507D'], cover: '/covers/handle.png' },
-  { id: 'plane', name: '黄翼飞机', status: 'ready', aliases: ['飞机', '客机', '航班', 'plane'], cover: '/covers/plane.png' },
-  { id: 'racer', name: '赛车', status: 'ready', aliases: ['跑车', '车', 'racer'], cover: '/covers/train.png' },
+  { id: 'handle', name: '手柄', status: 'ready', aliases: ['游戏手柄','手柄', '游戏机', '控制器', '手柄控制器', 'handle', '19507D'], cover: '/covers/live-handle.png' },
+  { id: 'plane', name: '黄翼飞机', status: 'ready', aliases: ['飞机', '客机', '航班', 'plane'], cover: '/covers/live-plane.png' },
+  { id: 'racer', name: '赛车', status: 'ready', aliases: ['跑车', '车', 'racer'], cover: '/covers/live-racer.png' },
   { id: 'needle', name: '太空针塔', status: 'ready', aliases: ['针塔', '西雅图', 'space', 'needle'], cover: '/covers/space.png' },
   { id: 'hancock', name: '汉考克中心', status: 'ready', aliases: ['高楼', '约翰', 'hancock'], cover: '/covers/hancock.png' },
   { id: 'chrysler', name: '克莱斯勒大厦', status: 'ready', aliases: ['大厦', '纽约', 'chrysler'], cover: '/covers/chrysler.png' },

@@ -366,3 +366,51 @@ func TestRestorePreviousReturn(t *testing.T) {
 		}
 	}
 }
+
+func TestTwoOpenHousingsAreNotAWrongPickOrACompletedJoin(t *testing.T) {
+	s := newServer()
+	s.step = 4
+	s.vision.Mode = "camera"
+	q := &itemQueue{Phase: "pick", Next: 1, Carry: "m3", Items: []queueItem{{"shell", 1, false}, {"m3", 1, true}, {"wheel", 3, false}}}
+	s.queue = q
+	q.guide(4)
+	s.status = "ready"
+	now := time.Now()
+	show := func(parts ...string) {
+		for j := 0; j < 14; j++ {
+			now = now.Add(145 * time.Millisecond)
+			s.queueBatch(parts, now)
+		}
+	}
+	show("shell", "shell")
+	if q.Phase != "pick" || q.Items[0].Taken || s.status == "incorrect" {
+		t.Fatal("ambiguous pair is not a pickup", q)
+	}
+	show("shell", "m3")
+	rev := s.rev
+	show("shell", "shell")
+	if s.step != 4 || q.Phase != "join" || s.status != "ready" || s.rev != rev || !reflect.DeepEqual(s.goal, dark()) {
+		t.Fatal("confirmed covers regressed", q, s.goal)
+	}
+	show("m3", "m3")
+	if s.status != "incorrect" {
+		t.Fatal("double-counted front")
+	}
+	show("shell", "wheel")
+	if s.status != "incorrect" {
+		t.Fatal("unrelated part ignored")
+	}
+	show("shell", "shell")
+	if s.status != "ready" || s.step != 4 {
+		t.Fatal(q)
+	}
+	show("m4")
+	if s.step != 5 || q.Carry != "m4" || len(q.Items) != 2 {
+		t.Fatal("did not merge once", q)
+	}
+	show("wheel", "m4")
+	show("wheel", "shell")
+	if s.step != 5 || s.status != "ready" || q.Phase != "join" {
+		t.Fatal("loose bar passed or alarmed", q)
+	}
+}

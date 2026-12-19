@@ -1,4 +1,6 @@
-# 拼搭台·联动
+# 拼搭台·联动 v1.1
+
+[图纸库预览](../../docs/figures/library.png) · [我的图纸预览](../../docs/figures/saved.png) · [联动接口](../../docs/07-operation.md) · [回归测试](../../docs/08-verification.md)
 
 手柄和黄翼飞机可在手机端选模，由电脑维护当前任务。其他图纸只提供原有浏览或演示功能。应用包名为 com.bayhack.matter.live，独立于早期拼搭台应用。
 
@@ -24,3 +26,7 @@ Windows 上使用 PowerShell 7、Node.js 22、JDK 21 和 Android SDK。设置 JA
 ## 来源与依赖
 
 手机图纸页、封面、语音、字体及演示资源来自团队提供的移动端工程。联动功能使用 React、TypeScript、Vite、Android WebView 和电脑端 WebSocket 实现。工程含 Three.js、Capacitor、Noto Serif SC 字体切片和可选的第三方 AI 接口。依赖版本以 package-lock.json 为准，图纸及媒体遵循原作者授权。开发时使用 Codex 辅助集成、调试和整理说明。
+
+## 图纸库复测
+
+安装依赖后，运行 npm run build 和 node scripts/test-library.mjs。脚本会检查图纸搜索、收藏、最近打开、列表切换及四种屏幕尺寸，预览存放在 release/previews。可使用 BROWSER_BIN 指定 Chrome 可执行文件。图纸库内的手柄和飞机直达联动任务，从「我的图纸」进入时先打开详情页。

@@ -430,6 +430,12 @@ func (s *server) checkPair(parts []string) {
 	if len(parts) == 2 && parts[0] != parts[1] {
 		recognized = known(parts[0]) && known(parts[1])
 	}
+	// Two shell faces can look identical when the shafts are shadowed.
+	// This neutral observation can neither take a part nor prove closure.
+	if !q.Plane && s.step == 4 && q.Carry == "m3" && q.Items[ids[0]].Taken &&
+		len(parts) == 2 && parts[0] == "shell" && parts[1] == "shell" {
+		recognized = true
+	}
 	prev := q.Message
 	q.guide(s.step)
 	status := "ready"

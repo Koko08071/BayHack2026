@@ -49,7 +49,7 @@ export function ProjectPage({ id }: { id: string }) {
 
   return (
     <Screen className="ar-page">
-      <button type="button" className="pk-back" onClick={() => goHome('drawings')} aria-label="返回">
+      <button type="button" className="pk-back" onClick={() => history.length > 1 ? history.back() : goHome('drawings')} aria-label="返回">
         <svg
           viewBox="0 0 24 24"
           fill="none"

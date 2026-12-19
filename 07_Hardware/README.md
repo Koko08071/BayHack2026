@@ -1,5 +1,7 @@
 # 硬件资料与来源
 
+[完整 Markdown 报告与当前软件说明](../docs/README.md) · [电路与物料](../docs/03-electrical.md) · [装配与调试](../docs/04-assembly.md)
+
 [硬件设计报告](report/hardware_report_R18.docx)　[电路图](report/附件/P4-circuit.pdf)　[A2 图册](report/附件/R18/R18-drawings.pdf)　[DXF](report/附件/R18/R18-views.dxf)　[原始 3MF](report/附件/R18/R18-3MF.zip)　[P4 固件](p4/)
 
 ## 设计依据

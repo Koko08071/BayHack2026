@@ -1,41 +1,52 @@
-import { linkedPhone, kit } from './live'
-import type { CSSProperties } from 'react'
 import type { BuildProject } from './projects'
+import { getBuild } from './data/builds'
+import { kit, linkedPhone } from './live'
+import { useLibrary, toggleSave, rememberProject } from './library'
 
-export function BuildCard({
-  project,
-  index,
-  onOpen,
-}: {
+const icons = {
+  mark: 'M3 7 12 2l9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5',
+  settings: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z',
+  search: 'M17 10.5A6.5 6.5 0 1 1 4 10.5a6.5 6.5 0 0 1 13 0ZM15.5 15.5 21 21',
+  cross: 'm6 6 12 12M18 6 6 18',
+  arrow: 'M4 12h15m-6-6 6 6-6 6',
+  bookmark: 'M5.5 5A2 2 0 0 1 7.5 3h9a2 2 0 0 1 2 2v16L12 17l-6.5 4Z',
+  grid: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z',
+  list: 'M3 5h4v4H3ZM3 15h4v4H3ZM11 7h10M11 17h10',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2',
+  next: 'm9 6 6 6-6 6',
+  link: 'M9 15 15 9M7 10l-2 2a5 5 0 0 0 7 7l2-2M10 7l2-2a5 5 0 0 1 7 7l-2 2',
+}
+export function Glyph({ name }: { name: keyof typeof icons }) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={icons[name]} /></svg>
+}
+
+type Props = {
   project: BuildProject
-  index: number
   onOpen: (project: BuildProject) => void
-}) {
-  const locked = project.status === 'locked'
-  const inert = locked || Boolean(project.placeholder)
-
+  layout?: 'wide' | 'grid' | 'row'
+}
+export function BuildCard({ project: p, onOpen, layout = 'grid' }: Props) {
+  const saved = useLibrary().saved.includes(p.id)
+  const active = !!kit(p.id)
+  const title = p.id === 'handle' ? '游戏手柄' : p.name
+  const description = p.id === 'handle' ? '9 件 · 8 步' : p.id === 'plane' ? '15 件 · 15 步'
+    : getBuild(p.id)?.sourceLabel.split(' · ').slice(1).reverse().join(' · ')
   return (
-    <button
-      type="button"
-      data-card
-      className={
-        'build' +
-        (locked ? ' is-locked' : '') +
-        (project.placeholder ? ' is-empty' : '')
-      }
-      style={{ '--i': index } as CSSProperties}
-      disabled={inert}
-      aria-label={project.name ? (locked ? project.name + '，即将开放' : '进入' + project.name) : '待导入作品'}
-      onClick={() => {
-        if (!inert) onOpen(project)
-      }}
-    >
-      {project.cover ? (
-        <img className="build__cover" src={project.cover} alt={project.name} draggable={false} />
-      ) : null}
-      {linkedPhone && kit(project.id) && <span className="live-kit">
-        {project.id === 'handle' ? '手柄 · 8 步' : '黄翼飞机 · 15 步'}
-      </span>}
-    </button>
+    <article className={'lib-card lib-' + layout} data-model={p.id}>
+      <button type="button" className="lib-open" aria-label={'打开' + title} disabled={p.status === 'locked' || !!p.placeholder}
+        onClick={() => { rememberProject(p.id); onOpen(p) }}>
+        <span className="lib-art">
+          <img src={p.cover} draggable={false} alt="" loading={active ? 'eager' : 'lazy'} />
+        </span>
+        <span className="lib-copy">
+          <strong>{title}</strong>
+          <span className="lib-meta">{description}</span>
+          {layout === 'wide' && <span className="lib-action">{linkedPhone ? '开始拼搭' : '查看图纸'}<Glyph name="arrow" /></span>}
+        </span>
+        {layout === 'row' && <span className="lib-chevron"><Glyph name="next" /></span>}
+      </button>
+      <button type="button" className="lib-fav" aria-label={(saved ? '取消收藏' : '收藏') + title} aria-pressed={saved}
+        onClick={() => toggleSave(p.id)}><Glyph name="bookmark" /></button>
+    </article>
   )
 }

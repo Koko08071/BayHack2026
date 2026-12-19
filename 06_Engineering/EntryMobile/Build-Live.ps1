@@ -30,7 +30,7 @@ Invoke-AndroidTool jar.exe cf "$target/classes.jar" -C "$target/java" .
 Invoke-AndroidTool java.exe -Xmx384m -cp "$tools/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 --lib $platform --output "$target/dex" "$target/classes.jar"
 Invoke-AndroidTool jar.exe uf "$target/raw.apk" -C "$target/dex" classes.dex -C $target assets
 $files = & jar.exe tf "$target/raw.apk"
-if(!($files -match '^assets/assets/index-[^/]+[.]js$') -or $files -notcontains "assets/covers/handle.png" -or $files -notcontains "assets/covers/plane.png"){throw 'Invalid WebView asset paths'}
+if($files -notcontains "assets/covers/live-racer.png" -or !($files -match '^assets/assets/index-[^/]+[.]js$') -or $files -notcontains "assets/covers/live-handle.png" -or $files -notcontains "assets/covers/live-plane.png"){throw 'Invalid WebView asset paths'}
 Invoke-AndroidTool zipalign.exe -f 4 "$target/raw.apk" "$target/aligned.apk"
 $keystore=Join-Path $private 'live-dev.jks'
 $pass=Join-Path $private 'live-local.xml'

@@ -1,62 +1,39 @@
-/**
- * 「我的」：收着的图纸，两列交错，点开就是这件的详情。
- */
-
-import { useMemo } from 'react'
-import { BuildCard } from '../../BuildCard'
+import { useState } from 'react'
+import { BuildCard, Glyph } from '../../BuildCard'
 import { navigate } from '../../app/nav'
-import { projects, type BuildProject } from '../../projects'
+import { projects } from '../../projects'
+import { useLibrary } from '../../library'
 import './archive.css'
 
-/** 演示用的「我的图纸」：封面是另外生成的建模图，点开仍回到对应作品的详情 */
-const MINE: Array<{ id: string; cover: string }> = [
-  { id: 'handle', cover: '/mine/handle.png' },
-  { id: 'plane', cover: '/mine/plane.png' },
-  { id: 'snowman', cover: '/mine/snowman.png' },
-]
-
 export function MineHub() {
-  const mine = useMemo<BuildProject[]>(
-    () =>
-      MINE.flatMap(({ id, cover }) => {
-        const project = projects.find((item) => item.id === id)
-        return project ? [{ ...project, cover }] : []
-      }),
-    [],
-  )
-
-  /** 奇数项进左列、偶数项进右列，与首页同一套交错排布 */
-  const columns = useMemo(() => {
-    const buckets: Array<Array<{ project: BuildProject; index: number }>> = [[], []]
-    mine.forEach((project, index) => {
-      buckets[index % 2].push({ project, index })
-    })
-    return buckets
-  }, [mine])
-
+  const [mode, setMode] = useState<'saved' | 'recent'>('saved')
+  const [list, setList] = useState(true)
+  const library = useLibrary()
+  const items = library[mode].flatMap(id => projects.filter(p => p.id === id))
+  const saved = mode === 'saved'
   return (
-    <div className="home mine">
-      <header className="masthead">
-        <h1 className="masthead__title">我的图纸</h1>
-        <p className="mine__sub">自行上传的图纸都在这</p>
+    <div className="library library-mine">
+      <header className="lib-head">
+        <h1>我的图纸</h1>
+        <button className="lib-switch" aria-label={list ? '切换网格' : '切换列表'} onClick={() => setList(!list)}>
+          <Glyph name={list ? 'grid' : 'list'} />
+        </button>
       </header>
-
-      <div className="builds" aria-label="我的图纸">
-        <div className="builds__grid">
-          {columns.map((column, columnIndex) => (
-            <div className={'builds__col' + (columnIndex === 0 ? ' builds__col--left' : '')} key={columnIndex}>
-              {column.map(({ project, index }) => (
-                <BuildCard
-                  key={project.id}
-                  project={project}
-                  index={index}
-                  onOpen={(next) => navigate(`#/p/${next.id}`)}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+      <div className="lib-filter">
+        <button aria-pressed={saved} onClick={() => setMode('saved')}>已收藏 <span>{library.saved.length}</span></button>
+        <button aria-pressed={!saved} onClick={() => setMode('recent')}>最近打开 <span>{library.recent.length}</span></button>
       </div>
+      <main className="lib-scroll" key={mode} aria-label={saved ? '已收藏的图纸' : '最近打开的图纸'}>
+        {items.length ? <div className={list ? 'lib-rows' : 'lib-cards'}>
+          {items.map(p => <BuildCard key={p.id} project={p} layout={list ? 'row' : 'grid'}
+            onOpen={next => navigate('#/p/' + next.id)} />)}
+        </div> : <div className="lib-empty" role="status">
+          <Glyph name={saved ? 'bookmark' : 'clock'} />
+          <strong>{saved ? '还没有收藏图纸' : '还没有打开过图纸'}</strong>
+          <span>{saved ? '轻触图纸上的书签即可收藏' : '打开过的图纸会出现在这里'}</span>
+        </div>}
+        <button className="lib-browse" onClick={() => navigate('#/')}><Glyph name="mark" />浏览图纸库<Glyph name="arrow" /></button>
+      </main>
     </div>
   )
 }

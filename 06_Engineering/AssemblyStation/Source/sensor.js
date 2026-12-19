@@ -94,7 +94,7 @@ function mark(image,d){
    return seamMatch(seamFeatures(shell,{data,width:w,height:h,x,y}),shellSeamModel)
   }:null
   const pixels=ctx.getImageData(0,0,480,270).data
-  let scene=inspectKit(pixels,verify)
+  let scene=inspectKit(pixels,verify,false,q?.Phase==='pick'||q?.Phase==='join'?step:0)
   if(step===1&&q?.Phase==='join'&&!scene.assembled||step===8&&['pick','join'].includes(q?.Phase)&&!scene.visible.includes(7)&&!scene.loose.length){
    const bright=inspectKit(pixels,verify,true)
    if(bright.assembled||step===8&&(bright.loose.length||bright.visible.includes(7)))scene=bright

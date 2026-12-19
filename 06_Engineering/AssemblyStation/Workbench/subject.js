@@ -96,8 +96,24 @@ singleSubject.assembly=function(d,scene,step,phase,carry){
  // can be verified in-place with a separately located dial during step 6.
  // A generic m6 observation alone is never a pickup pair.
  let sockets=null
+ // If the buttons are already in place, verify the carried housing and
+ // the button cluster first. A later stable join still requires the fit.
+ if(step===7&&phase==='pick'&&carry==='m6'&&housings.length===1){
+  const s=housings[0],g=s.buttons
+  const body=box('m7',s.x,s.y,s.w,s.h)
+  const nested=b=>inside(b)&&b[1]>=body[1]-3&&b[2]>=body[2]-3&&
+    b[1]+b[3]<=body[1]+body[3]+3&&b[2]+b[4]<=body[2]+body[4]+3
+  const trained=d.fittedViews?.find(b=>b[0]==='m7'&&b[5]>=.84&&inside(b)&&
+    Math.hypot(b[1]+b[3]/2-s.x/.375,b[2]+b[4]/2-s.y/.375)<.14*Math.max(b[3],b[4]))
+  const keys=g?box('keys',g.x,g.y,g.w,g.h):d.batch?.find(b=>b[0]==='keys'&&b[5]>=.90&&nested(b))?.slice(0,5)
+  if(keys&&nested(keys)&&(s.stage===7&&g||trained&&(!s.stage||s.stage===4||s.stage===7))){
+   bodies.push(body)
+   scene={...scene,visible:[6]}
+   sockets=[['m6',...body.slice(1)],keys]
+  }
+ }
  const view=d.backView
- if((step===6||step===7)&&view&&housings.length<=1&&
+ if(!bodies.length&&(step===6||step===7)&&view&&housings.length<=1&&
     !(scene.visible||[]).some(v=>v>=6)){
   const {body,bar,dial}=view
   const valid=b=>Array.isArray(b)&&b.length===4&&b.every(Number.isFinite)&&inside(['',...b])
@@ -196,6 +212,10 @@ singleSubject.assembly=function(d,scene,step,phase,carry){
   // Do not turn a partial view of an extra component into a successful fit.
   return [['unknown']]
  }
+ // The front face cannot reveal the seam. Reuse the already confirmed
+ // housing for step 5 only. Never turn this evidence into a new fit.
+ if(step===5&&carry==='m4'&&bodies.length===1&&bodies[0][0]==='shell'&&
+    !d.pinView)bodies[0][0]='m4'
  const group=singleSubject.batch(d,scene,bodies)
  if(group.length!==1)return group
  if(group[0][0]==='unknown'&&bodies.length)return group

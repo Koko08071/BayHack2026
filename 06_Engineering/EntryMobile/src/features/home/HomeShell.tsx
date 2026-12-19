@@ -112,11 +112,6 @@ export function HomeShell({ tab }: { tab: TabKey }) {
       </div>
 
       <nav className="ap-dock" role="tablist" aria-label="切换页面" onKeyDown={onKeyDown}>
-        <span
-          className="ap-dock__pill"
-          style={{ transform: `translate3d(${active * 100}%, 0, 0)` }}
-          aria-hidden="true"
-        />
         {TABS.map(({ key, label, hint }, i) => (
           <button
             key={key}

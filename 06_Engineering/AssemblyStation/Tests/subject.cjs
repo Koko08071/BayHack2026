@@ -61,7 +61,7 @@ assert.equal(classify({},housing(false),4,'pick')[0],'shell')
 assert.equal(classify({},housing(true),4,'pick')[0],'m4')
 assert.equal(classify({},housing(true),5,'return')[0],'m4')
 console.log('Closed housing seam vs bare single cover OK')
-function rotated(angle,first,second){
+function rotated(angle,first,second,brightKeys=false){
  const rgba=new Uint8ClampedArray(480*270*4)
  const c=Math.cos(angle),s=Math.sin(angle)
  for(let y=86;y<184;y++)for(let x=191;x<289;x++){
@@ -74,9 +74,9 @@ function rotated(angle,first,second){
   rgba.set([107,122,32,255],i)
   if(k==='bar'&&Math.abs(a)<11&&Math.abs(v)<3.6)rgba.set([188,119,87,255],i)
   if(k==='dial'&&r<9.5||k==='stick'&&r<12.3||
-     k==='keys'&&Math.hypot(Math.abs(a)-5,Math.abs(v)-5)<3)rgba.set([185,88,31,255],i)
+     k==='keys'&&Math.hypot(Math.abs(a)-5,Math.abs(v)-5)<3)rgba.set(brightKeys?[249,156,102,255]:[185,88,31,255],i)
  }
- return inspectKit(rgba)
+ return inspectKit(rgba,null,false,brightKeys?7:0)
 }
 for(const angle of [0,.41,1.19,1.57,2.35,3.14,4.33,5.58]){
  const back=rotated(angle,'dial','bar')
@@ -172,3 +172,46 @@ for(const n of [5,6,7,8]){
  assert.notDeepEqual(fits({fittedViews,batch:[['axle',385,350,47,17,.91]]},partial,n),['m'+n])
 }
 console.log('Visible fitted components only advance their own join')
+
+// A confirmed housing may be viewed from the face with an empty socket.
+// Context can label an old input but must never prove a new fit.
+const carried=(s,d,n,phase='pick',carry='m'+(n-1))=>classify.assembly(d,s,n,phase,carry).map(b=>b[0]).sort()
+const openFace={features:[],visible:[3],housings:[{x:219,y:123,w:85,h:70,stage:4}]}
+const separateWheel={batch:[['wheel',781,291,78,78,.99]]}
+assert.deepEqual(carried(openFace,separateWheel,5,'join'),['m4','wheel'])
+assert.deepEqual(carried(openFace,{shellView:['single']},5),['m4'])
+assert.deepEqual(carried(openFace,{shellView:['single']},5,'pick',''),['shell'])
+assert.deepEqual(carried(openFace,{},4,'join'),['shell'])
+for(const a of [0,Math.PI/2,Math.PI,1.2]){
+ const scene=rotated(a,'keys',null,true)
+ assert.deepEqual(carried(scene,{},7),['keys','m6'])
+ assert.deepEqual(carried(scene,{},7,'join'),['m7'])
+ assert.notDeepEqual(carried(scene,{},7,'pick',''),['keys','m6'])
+ assert.notDeepEqual(carried(scene,{batch:[['dial',373,179,60,50,.98]]},7),['keys','m6'])
+}
+const verified={fittedViews:[['m7',476,270,254,158,.895]],batch:[['keys',500,320,96,96,.99],['shell',468,270,262,158,1]]}
+const glare={features:[],visible:[],housings:[{x:225,y:131,w:98,h:60,stage:0}]}
+assert.deepEqual(carried(glare,verified,7),['keys','m6'])
+assert.deepEqual(carried(glare,verified,7,'join'),['m7'])
+assert.notDeepEqual(carried(glare,{fittedViews:verified.fittedViews},7),['keys','m6'])
+assert.notDeepEqual(carried(glare,{batch:verified.batch},7),['keys','m6'])
+assert.notDeepEqual(carried(glare,{...verified,batch:[['keys',366,180,70,70,.99]]},7,'join'),['m7'])
+console.log('Carried cover and fitted four-button verification OK')
+
+// Touching shadows can form one connected contour; the two faces and
+// their pin locations must survive as separate objects, in either phase.
+const touching=new Uint8ClampedArray(480*270*4)
+for(let y=70;y<=200;y++)for(let x=180;x<=300;x++){
+ const dy=Math.min(Math.abs(y-112),Math.abs(y-158))
+ const da=Math.abs(x-240)
+ if(Math.hypot(da-21,dy)>21 && (da>21||dy>14)){
+  if(da<38&&y>105&&y<165)touching.set([145,41,103,255],4*(480*y+x))
+  continue
+ }
+ const pin=Math.hypot(da,Math.abs(y-158)-6)<3
+ touching.set(pin?[222,88,20,255]:[235,90,144,255],4*(480*y+x))
+}
+const covers=inspectKit(touching,null,false,4)
+assert.deepEqual(carried(covers,{},4,'join'),['m3','shell'])
+assert.deepEqual(carried(covers,{},4),['m3','shell'])
+console.log('Adjacent covers with a shared shadow OK')

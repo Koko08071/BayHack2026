@@ -1,18 +1,28 @@
 // Local, fixed-scale observations of this kit in the 16:9 overhead view.
-function inspectKit(rgba,verifySeam=null,brightCap=false){
+function inspectKit(rgba,verifySeam=null,brightCap=false,step=0,splitFaces=false){
  const W=480,H=270,N=W*H
  // Synchronous scan. Clear labels between frames, reuse the pixel work arrays.
  const mask=inspectKit.mask??=new Uint8Array(N),queue=inspectKit.queue??=new Int32Array(N)
  mask.fill(0)
  for(let y=1;y<H-1;y++)for(let i=y*W+1;i<(y+1)*W-1;i++){
   const j=i*4,r=rgba[j],g=rgba[j+1],b=rgba[j+2]
-  if(r>65&&r-g>42&&b-g>13&&r>b-15)mask[i]=1
+  if(r>(splitFaces?204:65)&&r-g>42&&b-g>13&&r>b-15)mask[i]=1
   else if(g>52&&g-b>42&&g>r*.93&&b<g*.62)mask[i]=2
   // A brightly lit cap can reach RGB (254,155,95). Keep this narrow
   // fallback out of intake and still require the green rim and fitted geometry.
-  else if(r>110&&r-g>68&&g<r*.68&&(b<r*.27||brightCap&&r>206&&r-g>78&&b<r*.42&&g-b>40))mask[i]=3
+  else if(r>110&&r-g>68&&g<r*.68&&(b<r*.27||step===7&&r>=170&&g-b>30&&b<r*.61||brightCap&&r>206&&r-g>78&&b<r*.42&&g-b>40))mask[i]=3
  }
  const groups=[[],[],[],[]],dirs=[-W-1,-W,-W+1,-1,1,W-1,W,W+1]
+ if(splitFaces){
+  // Close 1–2 pixel gaps in the high-brightness mask without joining
+  // both halves through their darker edges. Reuse the flood-fill scratch.
+  queue.fill(0)
+  for(let i=W+1;i<N-W-1;i++)if(mask[i]===1){
+   queue[i]=1
+   for(const delta of dirs)queue[i+delta]=1
+  }
+  for(let i=W+1;i<N-W-1;i++)if(!mask[i]&&queue[i]&&dirs.every(delta=>queue[i+delta]))mask[i]=1
+ }
  for(let i=W;i<N-W;i++){
   const k=mask[i]
   if(!k)continue
@@ -31,6 +41,12 @@ function inspectKit(rgba,verifySeam=null,brightCap=false){
  }
  const [,pink,green,orange]=groups,visible=[],features=[],housings=[]
  const shells=pink.filter(p=>p.n>=580&&Math.max(p.w,p.h)>48&&p.ratio>1.38&&p.ratio<4)
+ // On light wood the shadows between adjacent halves can connect their
+ // pink contours. Retry using bright faces only, never to prove closure.
+ if(step===4&&orange.length>=2&&shells.length<2&&pink.length){
+  const pair=inspectKit(rgba,null,false,0,true)
+  if(pair.housings.length===2&&pair.housings.some(s=>s.stage===3)&&pair.housings.some(s=>!s.stage))return pair
+ }
  // A side-on closed shell has a dark join running through both lobes.
  // Sample in the housing's principal axes so rotation does not hide the join.
  function hasSeam(s){
@@ -83,6 +99,17 @@ function inspectKit(rgba,verifySeam=null,brightCap=false){
   const w=Math.max(g.w,g.h)
   if(w<16||w>110)continue
   const near=orange.filter(o=>distance(o,g)<w*.65&&o.n>.012*w*w).sort((a,b)=>b.n-a.n)
+  // Measure four distinct round tips around the centre. A loose dial,
+  // joystick cap, or a stripe with highlights cannot pass this check.
+  if(step===7){
+   const tips=near.filter(o=>o.ratio<2.1&&o.n>.016*w*w&&o.n<.105*w*w&&distance(o,g)<.38*w&&distance(o,g)>.12*w)
+   if(tips.length===4&&tips.every(o=>tips.filter(p=>distance(o,p)>.2*w).length===3&&tips.some(p=>
+     Math.hypot(o.x+p.x-2*g.x,o.y+p.y-2*g.y)<.17*w))){
+    modules.push({...g,kind:'keys',w,tips:true})
+    features.push(['keys',Math.round(g.x),Math.round(g.y),w,'four'])
+    continue
+   }
+  }
   if(fittedBar(g,w)){
    modules.push({...g,kind:'bar',w})
    features.push(['bar',Math.round(g.x),Math.round(g.y),w,'rim'])
@@ -105,7 +132,7 @@ function inspectKit(rgba,verifySeam=null,brightCap=false){
  for(const s of shells){
   const before=visible.length
   const span=Math.max(s.w,s.h),x=s.u+s.w/2,y=s.v+s.h/2
-  const pins=orange.filter(o=>Math.hypot(x-o.x,y-o.y)<span*.19&&o.n<span*span*.024&&o.ratio<3.3)
+  const pins=orange.filter(o=>Math.hypot(x-o.x,y-o.y)<span*.19&&o.n<span*span*.024&&(o.ratio<3.3||splitFaces&&o.ratio<5&&o.n>.001*span*span))
   const fitted=modules.filter(g=>g.w>span*.19&&g.w<span*.63&&Math.abs(g.x-x)<s.w*.48&&Math.abs(g.y-y)<s.h*.48)
    .sort((a,b)=>b.w-a.w).filter((g,i,list)=>!list.slice(0,i).some(h=>distance(g,h)<h.w*.47))
   features.push(['shell',s.ratio.toFixed(2),Math.round(x),Math.round(y),s.w,s.h,pins.length,...fitted.map(g=>g.kind)])
@@ -124,7 +151,14 @@ function inspectKit(rgba,verifySeam=null,brightCap=false){
    else if(!pins.length&&shells.length===1&&s.ratio>1.72)visible.push(3)
   }
   // Keep the fitted state with its own shell, even if another cover is in view.
-  housings.push({x,y,w:s.w,h:s.h,stage:visible.length>before?visible.at(-1)+1:0})
+  const body={x,y,w:s.w,h:s.h,stage:visible.length>before?visible.at(-1)+1:0}
+  if(step===7&&body.stage===7&&fitted[0]?.tips){
+   const g=fitted[0],a=(g.x-x)*Math.sin(s.angle)-(g.y-y)*Math.cos(s.angle)
+   if(Math.abs(a)<.13*span&&Math.abs(along(g))<.39*span&&g.w>=.26*span&&
+      Math.abs(g.x-x)+.42*g.w<=s.w/2&&Math.abs(g.y-y)+.42*g.w<=s.h/2)
+    body.buttons={x:g.x,y:g.y,w:g.w,h:g.h}
+  }
+  housings.push(body)
  }
  // A joystick beside the long edge may be closer to the centre than either
  // end socket. Use the housing bounds to distinguish it from a seated stick.

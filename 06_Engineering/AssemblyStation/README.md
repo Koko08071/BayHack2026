@@ -29,6 +29,6 @@ Set-Location ..
 node Tests/subject.cjs
 ```
 
-Workbench 存放三维资产、视图与前端构建脚本。Source/mobile 为本版移动端，对应服务器的 /ws 和模型接口。Camera/live 包含推理代码与运行所需模型。Tests 中的独立训练、截图回放和浏览器脚本另需对应素材或 Playwright，不属于上面的离线单元测试。训练原始照片、实拍缓存、机器专用工具链和完整训练集不随仓库分发。复训前另行准备已获授权、符合各脚本输入格式的样本，保留原权重副本。
+Workbench 存放三维资产、视图与前端构建脚本。Source/mobile 生成浏览器展示页，对应服务器的 /ws 和模型接口。Android 联动应用在独立的 [EntryMobile](../EntryMobile/README.md) 目录。完整步骤及恢复条件见[运行说明](../../docs/07-operation.md)。Camera/live 包含推理代码与运行所需模型。Tests 中的独立训练、截图回放和浏览器脚本另需对应素材或 Playwright，不属于上面的离线单元测试。训练原始照片、实拍缓存、机器专用工具链和完整训练集不随仓库分发。复训前另行准备已获授权、符合各脚本输入格式的样本，保留原权重副本。
 
 [装配步骤与联调操作](现场联调.md)　[硬件与资料来源](../../07_Hardware/)　[验证记录](../../04_Evaluation/R18/)
