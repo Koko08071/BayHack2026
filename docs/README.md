@@ -1,10 +1,10 @@
 # BayHack 视觉辅助组装台硬件设计报告
 
-硬件负责人　金峰　　结构版本　R18　　联动应用　v1.1
+硬件负责人　金峰　　结构版本　R18　　展示应用　小搭 1.2.1-preview
 
-[Word 原件](../07_Hardware/report/hardware_report_R18.docx) · [A2 尺寸图册](../07_Hardware/report/附件/R18/R18-drawings.pdf) · [可编辑 DXF](../07_Hardware/report/附件/R18/R18-views.dxf) · [九件 3MF](../07_Hardware/report/附件/R18/R18-3MF.zip) · [电路原理图](../07_Hardware/report/附件/P4-circuit.pdf) · [排针接线图](../07_Hardware/report/附件/wiring-8.svg)
+[报告 PDF](../07_Hardware/report/hardware_report_R18.pdf) · [整机物料清单](../07_Hardware/report/BOM.csv) · [Word 完整版](../07_Hardware/report/hardware_report_R18.docx) · [A2 尺寸图册](../07_Hardware/report/附件/R18/R18-drawings.pdf) · [可编辑 DXF](../07_Hardware/report/附件/R18/R18-views.dxf) · [九件 3MF](../07_Hardware/report/附件/R18/R18-3MF.zip) · [电路原理图](../07_Hardware/report/附件/P4-circuit.pdf) · [排针接线图](../07_Hardware/report/附件/wiring-8.svg)
 
-前五章对应 Word 原件的章节、八张表和四幅图。第 6 至 9 章说明当前代码的部署、装配判定和复测方法。第 5 章保留原试验条件，v1.1 的结果另见第 8 章。
+组装台用灯光提示取件位置，用三维动画演示安装动作，再用俯拍相机检查装好的实物。电脑记录每一步的结果，确认安装后才提示下一步。台面四角是料格，中间的 5 号区用于识别零件和检查装配结果。
 
 | 章节 | 内容 |
 | --- | --- |
@@ -13,10 +13,16 @@
 | [3　电气设计](03-electrical.md) | 灯控原理图、信号分组、接线表、电源与元器件清单 |
 | [4　加工、装配与调试](04-assembly.md) | 打印、试装、通电检查、灯板回读与停机 |
 | [5　试验记录与交付文件](05-records.md) | 手柄联调、原始图纸、结构文件与技术依据 |
-| [6　软件构建与设备接入](06-deployment.md) | Windows 环境、相机、Android v1.1、P4 固件、USB 与局域网 |
+| [6　软件构建与设备接入](06-deployment.md) | Windows 环境、相机、小搭应用、P4 固件、USB 与局域网 |
 | [7　装配流程与通信接口](07-operation.md) | 两套装配工序、状态转换、识别条件、选模、恢复与纠错 |
 | [8　回归测试与现场验收](08-verification.md) | 复测命令、结果边界、实物检查及故障排查 |
 | [9　来源、授权与发布范围](09-sources.md) | 模型、图片、软件依赖、外部服务、AI 辅助与脱敏范围 |
+
+## 验收摘要
+
+手柄在一次实物联调中自动通过全部 8 步，期间记录 11 段告警。飞机 15 步已有模拟验证，仍需实物复测。台体尺寸来自图纸推算，灯板回读仅反映控制器保存的颜色。整机验收还需测量配合间隙、压降和温升，逐格检查灯光。
+
+小搭已支持选模和实时步骤显示。语音结算需要配套的电脑服务、播放器和视频，当前仓库仅含手机端触发逻辑。详见[第 7 章](07-operation.md)。
 
 ## 查阅顺序
 

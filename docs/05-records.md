@@ -20,24 +20,20 @@
 
 ## 5.3　设计来源及授权
 
-R18 图纸由所提供的九份 3MF 模型投影生成。开发板、扩展板、灯带、手机和相机均为成品模块，项目资料中未见自研 PCB 文件。仓库公开前需确认结构文件、演示模型与原图的再分发授权，并移除设备密钥、闪存备份和私有影像。
+R18 图纸由所提供的九份 3MF 模型投影生成。开发板、扩展板、灯带、手机和相机均为成品模块，项目资料中未见自研 PCB 文件。再分发前应核对结构文件、演示模型与原图的再分发授权，并移除设备密钥、闪存备份和私有影像。
 
-Three.js 采用 MIT 许可，MediaPipe 采用 Apache 2.0 许可。许可文本见 App 下的 Workbench/LICENSE、Camera/licenses 和 NOTICES.txt。DroidCam 单独安装。实物按现场指引展示，赛后留存以团队自愿为前提，补偿及后续使用另行协商。
+Three.js 采用 MIT 许可，MediaPipe 采用 Apache 2.0 许可。许可文本见 AssemblyStation 下的 Workbench/LICENSE、Camera/licenses 和 NOTICES.txt。DroidCam 单独安装。实物按现场指引展示，赛后留存以团队自愿为前提，补偿及后续使用另行协商。
 
 ## 5.4　技术依据
 
-［1］Matter-Integration/App 目录下的《现场联调》、Source/queue.go 及项目 .agents/skills 中的装配、拆解与说明书引导资料。
+［1］[现场联调](../06_Engineering/AssemblyStation/现场联调.md)、[队列实现](../06_Engineering/AssemblyStation/Source/queue.go)与[当前发布范围](09-sources.md)。
 
-［2］HandTest-20261219-224058《手柄联调报告》、OrderedPickup-20261220-0031《木纹识别验证》。
+［2］[手柄联调报告](../04_Evaluation/R18/手柄联调报告.md)、[木纹识别验证](../04_Evaluation/R18/木纹识别验证.md)、[顺序取件验证](../04_Evaluation/R18/顺序取件验证.md)。
 
-［3］p4/main/strip.h、lights.c 及 P4-handoff-20261218/01-hardware.md。
+［3］P4 的[引脚与亮度定义](../07_Hardware/p4/main/strip.h)、[灯带输出实现](../07_Hardware/p4/main/lights.c)及[配置说明](../07_Hardware/p4/README.md)。
 
 ［4］[TI SN74AHCT125 数据手册](https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf)，Adafruit [接线指南](https://learn.adafruit.com/adafruit-neopixel-uberguide/best-practices)、[供电估算](https://learn.adafruit.com/adafruit-neopixel-uberguide/powering-neopixels)。
 
-## 当前版本说明
-
-原记录中的 App 对应仓库内的[组装台源码](../06_Engineering/AssemblyStation/)，包括[现场联调说明](../06_Engineering/AssemblyStation/现场联调.md)和[队列逻辑](../06_Engineering/AssemblyStation/Source/queue.go)。可对照[手柄联调报告](../04_Evaluation/R18/手柄联调报告.md)、[木纹识别结果](../04_Evaluation/R18/木纹识别验证.md)及[当前发布范围](09-sources.md)。
-
 ---
 
-[4　加工、装配与调试](04-assembly.md) · [目录](README.md) · [Word 原件](../07_Hardware/report/hardware_report_R18.docx) · [6　软件构建与设备接入](06-deployment.md)
+[4　加工、装配与调试](04-assembly.md) · [目录](README.md) · [Word 完整版](../07_Hardware/report/hardware_report_R18.docx) · [6　软件构建与设备接入](06-deployment.md)
