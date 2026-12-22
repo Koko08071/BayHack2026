@@ -10,7 +10,9 @@
 
 ## 作品演示
 
-[观看或下载黑客松作品视频（MP4，约 1 分 53 秒）](docs/media/bayhack-demo.mp4)
+https://github.com/user-attachments/assets/1ce0521b-5c0e-4575-98b7-73acecb70510
+
+[下载原版演示视频（MP4，约 1 分 53 秒）](docs/media/bayhack-demo.mp4)
 
 ## 一次拼搭怎样完成
 
