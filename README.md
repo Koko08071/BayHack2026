@@ -1,12 +1,16 @@
 # 小搭 · AI For Making
 
-[路演 Deck（8 页）](deck.pdf) · [硬件设计报告 PDF（16 页）](07_Hardware/report/hardware_report_R18.pdf) · [可编辑 Word](07_Hardware/report/hardware_report_R18.docx) · [硬件图纸与清单](07_Hardware/README.md) · [技术文档](docs/README.md)
+[路演 Deck（8 页）](deck.pdf) · [硬件设计报告 PDF（16 页）](07_Hardware/report/hardware_report_R18.pdf) · [可编辑 Word](07_Hardware/report/hardware_report_R18.docx) · [硬件图纸与清单](07_Hardware/README.md) · [九件 3MF 打印文件](07_Hardware/report/附件/R18/R18-3MF.zip) · [技术文档](docs/README.md)
 
 ![小搭智能拼搭工作台产品概念图](cover.png)
 
 小搭帮助操作者解决判断去哪个料格取件、零件朝哪个方向装，以及这一步是否装好。后置相机俯拍中央操作区，电脑识别零件并记录进度。灯带指示取件位置，手机同步播放三维安装动作。手机横放在 45° 透明反射片上方时，操作者可以一边看演示，一边在台面上拼装。
 
 封面为产品概念图。当前能与台面联动的是 **19507D 手柄**和**黄翼飞机**。手柄有 9 件、8 步，飞机有 15 件、15 步。赛车等其他图纸用于浏览或原有引导。
+
+## 作品演示
+
+[观看或下载黑客松作品视频（MP4，约 1 分 53 秒）](docs/media/bayhack-demo.mp4)
 
 ## 一次拼搭怎样完成
 
